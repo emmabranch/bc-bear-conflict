@@ -1,0 +1,10 @@
+---
+title: "Resources for journalists"
+subtitle: "Key numbers, plain-language terms, and how to credit"
+---
+
+To come:
+
+- Key numbers, each linked to where it comes from.
+- Plain-language terms (conflict call, attended call, dispatched, euthanized, translocated, hazed, rate ratio, confidence interval).
+- Reuse: my charts and text are under CC BY 4.0 (credit Emma Branch). The underlying figures belong to the BC Conservation Officer Service: cite them as the source, and get the original tables from gov.bc.ca.

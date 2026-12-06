@@ -1,0 +1,31 @@
+# RStudio
+.Rproj.user
+.Rhistory
+.RData
+.Ruserdata
+
+# Data stay local and are never pushed.
+# The BC Conservation Officer Service predator statistics are published under
+# the general gov.bc.ca copyright terms (not the Open Government Licence), so
+# this repository holds code, text, and charts only. Raw files (data-raw/),
+# cleaned or derived tables (data/, data-interim/), and saved model objects
+# are kept out of git. To reproduce the analysis, download the source files
+# from gov.bc.ca into data-raw/ (see README).
+data-raw/
+data-interim/
+data/
+*.rds
+*.csv
+*.xlsx
+*.docx
+*.pdf
+
+# Quarto build files
+/.quarto/
+*_files/
+**/*.quarto_ipynb
+
+# System
+.DS_Store
+~$*
+_to_delete/

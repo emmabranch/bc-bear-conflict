@@ -1,0 +1,10 @@
+---
+title: "About"
+subtitle: "Why this project, and who made it"
+---
+
+## About the author
+
+Emma Branch is an epidemiologist and PhD candidate in Population and Public Health at the University of British Columbia. This is a personal project. More projects: [emmabranch.github.io](https://emmabranch.github.io/).
+
+This site is not affiliated with or endorsed by the BC Conservation Officer Service.

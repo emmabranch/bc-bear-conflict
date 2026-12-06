@@ -1,0 +1,10 @@
+---
+title: "Map"
+subtitle: "Black bears killed by BCCOS, by region and community"
+---
+
+To come: an interactive map of black bears killed by BCCOS conservation officers in 2024 and 2025, by COS region and community.
+
+<!-- Before building: confirm that showing per-community counts on a map fits the
+     analysis-only approach (no copied tables), and find an openly licensed source
+     for community locations and region boundaries (verify). -->

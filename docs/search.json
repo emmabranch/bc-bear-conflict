@@ -1,0 +1,114 @@
+[
+  {
+    "objectID": "about.html",
+    "href": "about.html",
+    "title": "About",
+    "section": "",
+    "text": "Emma Branch is an epidemiologist and PhD candidate in Population and Public Health at the University of British Columbia. This is a personal project. More projects: emmabranch.github.io.\nThis site is not affiliated with or endorsed by the BC Conservation Officer Service."
+  },
+  {
+    "objectID": "about.html#about-the-author",
+    "href": "about.html#about-the-author",
+    "title": "About",
+    "section": "",
+    "text": "Emma Branch is an epidemiologist and PhD candidate in Population and Public Health at the University of British Columbia. This is a personal project. More projects: emmabranch.github.io.\nThis site is not affiliated with or endorsed by the BC Conservation Officer Service."
+  },
+  {
+    "objectID": "methods.html",
+    "href": "methods.html",
+    "title": "Methods",
+    "section": "",
+    "text": "BC Conservation Officer Service, predator statistics for black bears (historical statistics, April 2011 to December 2024, and statistics from 2025 to the present), published on gov.bc.ca. Downloaded December 2026."
+  },
+  {
+    "objectID": "methods.html#data-source",
+    "href": "methods.html#data-source",
+    "title": "Methods",
+    "section": "",
+    "text": "BC Conservation Officer Service, predator statistics for black bears (historical statistics, April 2011 to December 2024, and statistics from 2025 to the present), published on gov.bc.ca. Downloaded December 2026."
+  },
+  {
+    "objectID": "methods.html#licence-and-approach",
+    "href": "methods.html#licence-and-approach",
+    "title": "Methods",
+    "section": "Licence and approach",
+    "text": "Licence and approach\nThe predator statistics are not part of the BC Data Catalogue and are not released under the Open Government Licence. The general gov.bc.ca copyright terms do not allow material to be reproduced or redistributed without permission. This site therefore shows only my own charts and analysis. It does not reproduce the source tables or offer data for download, and the raw files are not in the code repository. Credit: BC Conservation Officer Service."
+  },
+  {
+    "objectID": "methods.html#definitions",
+    "href": "methods.html#definitions",
+    "title": "Methods",
+    "section": "Definitions",
+    "text": "Definitions\nTo come, including the 2025 change from “destroyed” to “dispatched” (killed for public safety) and “euthanized” (killed for welfare reasons)."
+  },
+  {
+    "objectID": "methods.html#statistical-methods",
+    "href": "methods.html#statistical-methods",
+    "title": "Methods",
+    "section": "Statistical methods",
+    "text": "Statistical methods\nTo come."
+  },
+  {
+    "objectID": "methods.html#caveats-and-limitations",
+    "href": "methods.html#caveats-and-limitations",
+    "title": "Methods",
+    "section": "Caveats and limitations",
+    "text": "Caveats and limitations\nTo come. These include: the analysis is ecological, not causal; call volume reflects reporting as well as bear behaviour; and the definitions changed in 2025."
+  },
+  {
+    "objectID": "map.html",
+    "href": "map.html",
+    "title": "Map",
+    "section": "",
+    "text": "To come: an interactive map of black bears killed by BCCOS conservation officers in 2024 and 2025, by COS region and community."
+  },
+  {
+    "objectID": "trends.html",
+    "href": "trends.html",
+    "title": "Trends and seasonality",
+    "section": "",
+    "text": "To come:\n\nCalls received, calls attended, and bears killed by year, 2012 to 2025, with 2011 (April to December) and 2026 (to date) marked as partial years.\nSeasonality by month, with an interactive chart to compare years.\nA trend model for monthly calls (negative binomial, with month terms for seasonality)."
+  },
+  {
+    "objectID": "index.html",
+    "href": "index.html",
+    "title": "Bears, berries, and bins. Black bear conflict calls and outcomes in British Columbia, 2011 to 2026, and what tracks them.",
+    "section": "",
+    "text": "Personal project by Emma Branch · R · Quarto · count models\n\n\nMonthly conflict calls and outcomes from the BC Conservation Officer Service, tested against salmon returns, drought, and area burned.\nSee the trends How it was built Code on GitHub"
+  },
+  {
+    "objectID": "index.html#key-findings",
+    "href": "index.html#key-findings",
+    "title": "Bears, berries, and bins. Black bear conflict calls and outcomes in British Columbia, 2011 to 2026, and what tracks them.",
+    "section": "Key findings",
+    "text": "Key findings\nTo come."
+  },
+  {
+    "objectID": "index.html#about-the-data",
+    "href": "index.html#about-the-data",
+    "title": "Bears, berries, and bins. Black bear conflict calls and outcomes in British Columbia, 2011 to 2026, and what tracks them.",
+    "section": "About the data",
+    "text": "About the data\nThis site analyzes the BC Conservation Officer Service (BCCOS) predator statistics for black bears, published on gov.bc.ca. Those statistics are not released under an open licence, so this is an analysis-only site: the charts and text are my own, the source tables are not reproduced, and no data are offered for download. See Methods for details."
+  },
+  {
+    "objectID": "outcomes.html",
+    "href": "outcomes.html",
+    "title": "Outcomes",
+    "section": "",
+    "text": "To come:\n\nThe share of attended calls ending in a bear being killed, translocated, or hazed, by year and by month, with 95% confidence intervals.\nHow the 2025 change from “destroyed” to “dispatched” and “euthanized” affects comparisons across years."
+  },
+  {
+    "objectID": "explanations.html",
+    "href": "explanations.html",
+    "title": "Testing the explanations",
+    "section": "",
+    "text": "To come:\n\nThe explanations offered for high-conflict years: spring growing conditions, fall weather and berry production, and salmon returns in some areas.\nCount models (Poisson or negative binomial, depending on overdispersion) of yearly and monthly conflict calls and bears killed against salmon returns, drought, and area burned, with rate ratios and 95% confidence intervals.\nSensitivity analyses, and what these ecological associations can and cannot show."
+  },
+  {
+    "objectID": "resources.html",
+    "href": "resources.html",
+    "title": "Resources for journalists",
+    "section": "",
+    "text": "To come:\n\nKey numbers, each linked to where it comes from.\nPlain-language terms (conflict call, attended call, dispatched, euthanized, translocated, hazed, rate ratio, confidence interval).\nReuse: my charts and text are under CC BY 4.0 (credit Emma Branch). The underlying figures belong to the BC Conservation Officer Service: cite them as the source, and get the original tables from gov.bc.ca."
+  }
+]

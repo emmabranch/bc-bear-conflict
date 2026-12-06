@@ -1,0 +1,62 @@
+---
+pagetitle: "Bears, berries, and bins"
+page-layout: article
+toc: false
+---
+
+<!-- Hero background: plain indigo for now. A data-stripes PNG (one stripe per
+     month or year of conflict calls) can be added later as figures/banner_stripes.png. -->
+
+::::: {.hero-full .column-screen}
+
+```{=html}
+<img class="hero-motif" src="images/motif.svg" alt="">
+```
+
+:::: {.hero-inner}
+
+[Personal project by Emma Branch · R · Quarto · count models]{.eyebrow}
+
+# Bears, berries, and bins. [Black bear conflict calls and outcomes in British Columbia, 2011 to 2026, and what tracks them.]{.accent}
+
+Monthly conflict calls and outcomes from the BC Conservation Officer Service, tested against salmon returns, drought, and area burned.
+
+[See the trends](trends.qmd){.btn .btn-accent} [How it was built](methods.qmd){.btn .btn-ghost} [Code on GitHub](https://github.com/emmabranch/bc-bear-conflict){.btn .btn-ghost}
+
+::::
+
+:::::
+
+<!-- Stat boxes: placeholders until the analysis is done. Fill from the cleaned
+     series, never typed in by hand. -->
+
+:::: {.stat-row .lift}
+::: {.stat-box}
+[…]{.num}
+
+[conflict calls, to come]{.lab}
+:::
+::: {.stat-box}
+[…]{.num}
+
+[bears killed, to come]{.lab}
+:::
+::: {.stat-box}
+[…]{.num}
+
+[peak month, to come]{.lab}
+:::
+::: {.stat-box}
+[…]{.num}
+
+[share of attended calls ending in a bear killed, to come]{.lab}
+:::
+::::
+
+## Key findings
+
+To come.
+
+## About the data
+
+This site analyzes the BC Conservation Officer Service (BCCOS) predator statistics for black bears, published on gov.bc.ca. Those statistics are not released under an open licence, so this is an analysis-only site: the charts and text are my own, the source tables are not reproduced, and no data are offered for download. See [Methods](methods.qmd) for details.

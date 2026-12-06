@@ -1,0 +1,10 @@
+---
+title: "Testing the explanations"
+subtitle: "Do salmon returns, drought, and area burned track conflict?"
+---
+
+To come:
+
+- The explanations offered for high-conflict years: spring growing conditions, fall weather and berry production, and salmon returns in some areas.
+- Count models (Poisson or negative binomial, depending on overdispersion) of yearly and monthly conflict calls and bears killed against salmon returns, drought, and area burned, with rate ratios and 95% confidence intervals.
+- Sensitivity analyses, and what these ecological associations can and cannot show.

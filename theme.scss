@@ -1,0 +1,42 @@
+/*-- scss:defaults --*/
+/* Fonts, navbar, headings, links, footer, hero, stat boxes, and buttons come
+   from the shared brand kit (_brand.yml and brand.scss). This file keeps only
+   what is special to this site. */
+
+/*-- scss:rules --*/
+
+/* ---------- Project colours: huckleberry indigo and honey, Colour block style ----------
+   main indigo #4A3399 (links, heading bars, charts; white text 9.4:1, on paper 8.2:1)
+   light lavender #B9AEF5 (on ink, above 8:1)
+   pop honey #FFD166 (accent words and button on the indigo hero; ink text above 11:1)
+   Hue 254: 20 degrees from bike recall's purple and 22 from Tipping the Scales' cobalt. */
+:root {
+  --eb-accent: #4A3399;
+  --eb-accent-2: #FFD166;
+  --eb-accent-light: #B9AEF5;
+  --eb-pop: #FFD166;
+  --eb-hero-glow: rgba(255, 255, 255, 0.14);
+  /* Colour block style: hero in the main colour, paper text, pop accent words and button */
+  --eb-hero-shade: 74, 51, 153;
+  --eb-hero-ink: #F3EEE3;
+  --eb-hero-accent: var(--eb-pop);
+  --eb-hero-btn: var(--eb-pop);
+  --eb-hero-btn-ink: #111111;
+  --eb-stripe: #111111;
+}
+
+/* ---------- Stat boxes: indigo, honey, ink, lavender ---------- */
+.stat-box:nth-child(1) { border-top-color: #4A3399; }
+.stat-box:nth-child(2) { border-top-color: #FFD166; }
+.stat-box:nth-child(3) { border-top-color: #111111; }
+.stat-box:nth-child(4) { border-top-color: #B9AEF5; }
+
+/* ---------- Spacing ---------- */
+h3 { margin-top: 1.8rem; }
+html { scroll-padding-top: 70px; }
+
+/* ---------- Motif badge ----------
+   The bear is wider than it is tall, so the badge uses less padding than the
+   kit default (14px) to let it fill more of the circle. */
+.hero-motif { padding: 8px; }
+@media (max-width: 700px) { .hero-motif { padding: 5px; } }

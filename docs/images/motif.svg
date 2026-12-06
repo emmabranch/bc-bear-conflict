@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="10 4 112 112" width="120" height="120">
+<!-- Black bear walking in profile: bold flash outline, flat inks, dotwork shading -->
+<defs><pattern id="stipK" width="4.4" height="4.4" patternUnits="userSpaceOnUse"><circle cx="2.2" cy="2.2" r="1.05" fill="#5E6270"/></pattern>
+<clipPath id="clK"><path d="M18 50 C22 40 36 38 50 37 C60 36 68 32 76 32 C82 32 85 35 88 36 C86 27 89 21 93 21 C97 21 99 25 98 29 C102 29 106 32 109 35 L114 38 C118 39 119 43 116 46 C112 49 106 50 102 50 C97 51 94 54 92 58 C91 64 92 72 93 80 C94 86 94 90 95 93 C99 94 101 96 100 98 L84 98 C84 94 84 88 83 82 C82 77 80 73 78 71 C68 72 58 72 50 70 C50 76 48 82 45 88 L44 93 C46 94 47 96 46 98 L32 98 C31 94 32 90 33 86 C30 82 26 78 22 74 C16 68 15 60 18 50 Z"/></clipPath></defs>
+<!-- far legs -->
+<path d="M80 66 C80 76 79 86 78 93 C80 94 81 96 80 98 L66 98 C66 95 67 93 68 92 C69 84 70 76 70 68 Z" fill="#24242C" stroke="#111111" stroke-width="4" stroke-linejoin="round"/>
+<path d="M40 64 C45 72 50 82 53 92 C56 93 58 95 57 98 L44 98 C44 95 44 93 45 91 C41 84 36 76 32 70 Z" fill="#24242C" stroke="#111111" stroke-width="4" stroke-linejoin="round"/>
+<!-- body -->
+<path d="M18 50 C22 40 36 38 50 37 C60 36 68 32 76 32 C82 32 85 35 88 36 C86 27 89 21 93 21 C97 21 99 25 98 29 C102 29 106 32 109 35 L114 38 C118 39 119 43 116 46 C112 49 106 50 102 50 C97 51 94 54 92 58 C91 64 92 72 93 80 C94 86 94 90 95 93 C99 94 101 96 100 98 L84 98 C84 94 84 88 83 82 C82 77 80 73 78 71 C68 72 58 72 50 70 C50 76 48 82 45 88 L44 93 C46 94 47 96 46 98 L32 98 C31 94 32 90 33 86 C30 82 26 78 22 74 C16 68 15 60 18 50 Z" fill="#3A3A46"/>
+<g clip-path="url(#clK)"><path d="M10 58 C40 76 70 78 100 60 L100 110 L10 110 Z" fill="url(#stipK)"/></g>
+<!-- muzzle (tan, as on most black bears) -->
+<path d="M105 31 C108 33 111 35 114 38 C118 39 119 43 116 46 C112 49 106 50 103 50 C102 44 103 37 105 31 Z" fill="#C98B52"/>
+<path d="M18 50 C22 40 36 38 50 37 C60 36 68 32 76 32 C82 32 85 35 88 36 C86 27 89 21 93 21 C97 21 99 25 98 29 C102 29 106 32 109 35 L114 38 C118 39 119 43 116 46 C112 49 106 50 102 50 C97 51 94 54 92 58 C91 64 92 72 93 80 C94 86 94 90 95 93 C99 94 101 96 100 98 L84 98 C84 94 84 88 83 82 C82 77 80 73 78 71 C68 72 58 72 50 70 C50 76 48 82 45 88 L44 93 C46 94 47 96 46 98 L32 98 C31 94 32 90 33 86 C30 82 26 78 22 74 C16 68 15 60 18 50 Z" fill="none" stroke="#111111" stroke-width="4" stroke-linejoin="round"/>
+<path d="M105 31 C103 37 102 44 103 50" fill="none" stroke="#111111" stroke-width="2.4" stroke-linecap="round"/>
+<!-- nose, eye, ear detail -->
+<ellipse cx="116.5" cy="41.5" rx="2.6" ry="2.2" fill="#111111"/>
+<circle cx="100.5" cy="34" r="2.1" fill="#F2B705" stroke="#111111" stroke-width="1.2"/>
+<!-- mouth line -->
+<path d="M108 47 C111 47 113 46 115 45" fill="none" stroke="#111111" stroke-width="1.8" stroke-linecap="round"/>
+<!-- claws -->
+<path d="M95 98 l2 2 M91 98 l2 2 M41 98 l2 2 M37 98 l2 2 M76 98 l2 2 M72 98 l2 2 M54 98 l2 2 M50 98 l2 2" stroke="#F3EEE3" stroke-width="1.6" stroke-linecap="round"/>
+</svg>

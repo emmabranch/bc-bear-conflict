@@ -1,0 +1,9 @@
+---
+title: "Outcomes"
+subtitle: "What happens after a call is attended"
+---
+
+To come:
+
+- The share of attended calls ending in a bear being killed, translocated, or hazed, by year and by month, with 95% confidence intervals.
+- How the 2025 change from "destroyed" to "dispatched" and "euthanized" affects comparisons across years.

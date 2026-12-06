@@ -1,0 +1,10 @@
+---
+title: "Trends and seasonality"
+subtitle: "Conflict calls and outcomes by year and by month"
+---
+
+To come:
+
+- Calls received, calls attended, and bears killed by year, 2012 to 2025, with 2011 (April to December) and 2026 (to date) marked as partial years.
+- Seasonality by month, with an interactive chart to compare years.
+- A trend model for monthly calls (negative binomial, with month terms for seasonality).

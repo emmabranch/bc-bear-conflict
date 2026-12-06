@@ -1,0 +1,24 @@
+---
+title: "Methods"
+subtitle: "Data, definitions, models, and caveats"
+---
+
+## Data source
+
+BC Conservation Officer Service, predator statistics for black bears (historical statistics, April 2011 to December 2024, and statistics from 2025 to the present), published on gov.bc.ca. Downloaded December 2026.
+
+## Licence and approach
+
+The predator statistics are not part of the BC Data Catalogue and are not released under the Open Government Licence. The general gov.bc.ca copyright terms do not allow material to be reproduced or redistributed without permission. This site therefore shows only my own charts and analysis. It does not reproduce the source tables or offer data for download, and the raw files are not in the code repository. Credit: BC Conservation Officer Service.
+
+## Definitions
+
+To come, including the 2025 change from "destroyed" to "dispatched" (killed for public safety) and "euthanized" (killed for welfare reasons).
+
+## Statistical methods
+
+To come.
+
+## Caveats and limitations
+
+To come. These include: the analysis is ecological, not causal; call volume reflects reporting as well as bear behaviour; and the definitions changed in 2025.

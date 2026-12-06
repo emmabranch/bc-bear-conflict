@@ -20,7 +20,7 @@ Conflict calls behave much like notifiable disease reports. They count events th
 
 ## About the author
 
-Emma Branch is an epidemiologist and PhD candidate in Population and Public Health at the University of British Columbia. This is a personal project. More projects: [emmabranch.github.io](https://emmabranch.github.io/).
+Emma Branch is an epidemiologist and PhD candidate in Population and Public Health at the University of British Columbia. She also runs [Source to Sea Data](https://sourcetoseadata.ca/), a small independent data consultancy. This is a personal project. More projects: [emmabranch.github.io](https://emmabranch.github.io/).
 
 This site is not affiliated with or endorsed by the BC Conservation Officer Service. The figures are theirs; the charts, models, and interpretation are mine.
 

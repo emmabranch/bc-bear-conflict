@@ -4,9 +4,6 @@ page-layout: article
 toc: false
 ---
 
-<!-- Hero background: plain indigo for now. A data-stripes PNG (one stripe per
-     month or year of conflict calls) can be added later as figures/banner_stripes.png. -->
-
 ```{r}
 #| label: setup
 #| include: false
@@ -28,7 +25,9 @@ share_may_oct <- monthly |> filter(year %in% full_years) |>
   summarise(s = sum(calls_received[month %in% 5:10]) / sum(calls_received)) |> pull(s)
 ```
 
-::::: {.hero-full .column-screen}
+<!-- Hero background: one stripe per month of conflict calls, made by R/04_banner.R. -->
+
+::::: {.hero-full .column-screen style="background-image: url('figures/banner_stripes.png');"}
 
 ```{=html}
 <img class="hero-motif" src="images/motif.svg" alt="">

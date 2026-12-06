@@ -25,6 +25,23 @@
   --eb-stripe: #111111;
 }
 
+/* ---------- Hero stripes ----------
+   The kit's overlay keeps the stripes faint. Here it stays strong behind the
+   text on the left (white text on 0.94 indigo) and fades out to the right so
+   the monthly stripes (figures/banner_stripes.png, made by R/04_banner.R)
+   show at full colour. */
+.hero-full::before {
+  background:
+    linear-gradient(100deg, rgba(var(--eb-hero-shade), 0.94) 0%, rgba(var(--eb-hero-shade), 0.86) 38%,
+                    rgba(var(--eb-hero-shade), 0.35) 62%, rgba(var(--eb-hero-shade), 0) 85%);
+}
+/* On narrow screens the text spans the full width, so keep the overlay strong */
+@media (max-width: 900px) {
+  .hero-full::before {
+    background: linear-gradient(100deg, rgba(var(--eb-hero-shade), 0.92) 0%, rgba(var(--eb-hero-shade), 0.85) 100%);
+  }
+}
+
 /* ---------- Stat boxes: indigo, honey, ink, lavender ---------- */
 .stat-box:nth-child(1) { border-top-color: #4A3399; }
 .stat-box:nth-child(2) { border-top-color: #FFD166; }

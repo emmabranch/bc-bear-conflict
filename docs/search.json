@@ -123,7 +123,35 @@
     "href": "outcomes.html",
     "title": "Outcomes",
     "section": "",
-    "text": "To come:\n\nThe share of attended calls ending in a bear being killed, translocated, or hazed, by year and by month, with 95% confidence intervals.\nHow the 2025 change from “destroyed” to “dispatched” and “euthanized” affects comparisons across years."
+    "text": "The BCCOS tables do not link each bear to the call it came from, so this page uses rates: bears killed (or moved, or hazed) by BCCOS conservation officers per 100 calls they attended. A single call can involve more than one bear, and some calls lead to no action, so a rate of 20 per 100 is not the same as “20% of calls ended in a death”. Bears killed by other entities (the tables do not say who these are) are not counted in these rates, because they do not follow from BCCOS attendance."
+  },
+  {
+    "objectID": "outcomes.html#bears-killed-per-100-attended-calls",
+    "href": "outcomes.html#bears-killed-per-100-attended-calls",
+    "title": "Outcomes",
+    "section": "Bears killed per 100 attended calls",
+    "text": "Bears killed per 100 attended calls\nFrom 2012 to 2024, BCCOS officers killed between 18.2 and 26.8 black bears per 100 calls they attended. In 2025, under the new definitions, the rate was 18.9 (dispatched and euthanized together). Hover over a point for the counts behind it.\n\n\n\n\n\n\nCircles: bears destroyed (to 2024). Diamonds: bears dispatched or euthanized (from 2025). Bars: 95% confidence intervals. Click “Dispatched only” in the legend to show the sensitivity analysis below. 2011 covers April to December, and 2026 covers January to July. Data: BC Conservation Officer Service, predator statistics (black bear). Chart: Emma Branch, CC BY 4.0.\n\nSensitivity analysis: the definition change\nUntil 2024 the tables report bears “destroyed”. From 2025 they separate bears “dispatched” for public safety from bears “euthanized” for welfare reasons, such as a bear critically injured by a vehicle. The historical definition does not say whether welfare kills were included (verify), so the 2025 rate is compared with the 2012 to 2024 rate in two ways:\n\nDispatched and euthanized counted together (assumes “destroyed” included welfare kills): rate ratio 0.84 (95% CI 0.74 to 0.97).\nDispatched only (assumes it did not): rate ratio 0.71 (95% CI 0.61 to 0.83).\n\nUnder both assumptions the 2025 rate is lower than the 2012 to 2024 rate. These intervals treat each bear as independent and do not allow for year-to-year variation, which is substantial: the 2025 rate with both counted together (18.9) is close to the lowest years before the change (2012 and 2020). One year of data under the new definitions is not enough to say whether the rate has shifted."
+  },
+  {
+    "objectID": "outcomes.html#killed-moved-or-hazed",
+    "href": "outcomes.html#killed-moved-or-hazed",
+    "title": "Outcomes",
+    "section": "Killed, moved, or hazed",
+    "text": "Killed, moved, or hazed\n\n\n\n\n\n\n\n\n\nLethal outcomes are much more common than non-lethal ones in these tables. Translocations stayed below 3 per 100 attended calls in every year. Hazing fell from 5.8 per 100 on average in 2012 to 2021 to 1.7 in 2022 to 2025. The tables do not say why; the change could reflect practice, recording, or both (verify)."
+  },
+  {
+    "objectID": "outcomes.html#who-killed-the-bears-from-2025",
+    "href": "outcomes.html#who-killed-the-bears-from-2025",
+    "title": "Outcomes",
+    "section": "Who killed the bears, from 2025",
+    "text": "Who killed the bears, from 2025\n\n\n\n\n\n\nNumbers in the bars are counts of bears. Data: BC Conservation Officer Service, predator statistics (black bear). Chart: Emma Branch, CC BY 4.0.\nIn 2025, BCCOS officers dispatched 178 black bears and euthanized 33, and other entities dispatched 19 and euthanized 10. Welfare kills made up 18% of the total."
+  },
+  {
+    "objectID": "outcomes.html#attended-calls",
+    "href": "outcomes.html#attended-calls",
+    "title": "Outcomes",
+    "section": "Attended calls",
+    "text": "Attended calls\nRates on this page depend on which calls are attended. Calls attended fell from 2,435 in 2023 to 1,252 in 2024 and 1,116 in 2025. Calls received also fell, so officers attended 8.9, 7.2, and 8.2 of every 100 calls received in those years, compared with 9.2 to 14.3 from 2012 to 2022. Any change in which calls are attended would change the rates above without any change in what happens at an attended call. See the Trends page for calls received."
   },
   {
     "objectID": "explanations.html",

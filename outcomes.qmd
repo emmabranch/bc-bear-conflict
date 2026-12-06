@@ -1,9 +1,213 @@
 ---
 title: "Outcomes"
-subtitle: "What happens after a call is attended"
+subtitle: "What happens after a conservation officer attends a black bear call"
 ---
 
-To come:
+```{r}
+#| label: setup
+#| include: false
+# Data: data/bccos_black_bear_monthly.csv, made by R/01_read_bccos.R (not in Git).
+# Every number on this page is calculated from it.
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+library(plotly)
+source("R/theme_eb.R")
+eb_use("bc-bear-conflict")
 
-- The share of attended calls ending in a bear being killed, translocated, or hazed, by year and by month, with 95% confidence intervals.
-- How the 2025 change from "destroyed" to "dispatched" and "euthanized" affects comparisons across years.
+monthly <- readr::read_csv("data/bccos_black_bear_monthly.csv", show_col_types = FALSE)
+credit <- "Data: BC Conservation Officer Service, predator statistics (black bear).\nChart: Emma Branch, CC BY 4.0."
+fmt <- function(x) format(round(x), big.mark = ",")
+f1  <- function(x) sprintf("%.1f", x)
+last_month <- max(monthly$date)
+last_lab   <- format(last_month, "%B %Y")
+
+# Exact Poisson 95% confidence interval for a count, as a rate per 100 attended calls
+pois_ci <- function(k, n) {
+  lo <- ifelse(k == 0, 0, qchisq(0.025, 2 * k) / 2)
+  hi <- qchisq(0.975, 2 * (k + 1)) / 2
+  cbind(lo = 100 * lo / n, hi = 100 * hi / n)
+}
+
+yearly <- monthly |>
+  group_by(year) |>
+  summarise(months = n(),
+            attended = sum(calls_attended),
+            killed_bccos = sum(killed_bccos),
+            dispatched_bccos = sum(dispatched_bccos),
+            euthanized_bccos = sum(euthanized_bccos),
+            dispatched_other = sum(dispatched_other),
+            euthanized_other = sum(euthanized_other),
+            translocated = sum(translocated),
+            hazed = sum(hazed),
+            .groups = "drop") |>
+  mutate(partial = months < 12,
+         period = if_else(year <= 2024, "Destroyed (to 2024)", "Dispatched or euthanized (from 2025)"),
+         rate_killed = 100 * killed_bccos / attended,
+         rate_dispatched = 100 * dispatched_bccos / attended,
+         rate_trans = 100 * translocated / attended,
+         rate_hazed = 100 * hazed / attended)
+ci <- pois_ci(yearly$killed_bccos, yearly$attended)
+yearly$lo <- ci[, "lo"]; yearly$hi <- ci[, "hi"]
+
+hist_full <- filter(yearly, year %in% 2012:2024)
+y2023 <- filter(yearly, year == 2023)
+y2024 <- filter(yearly, year == 2024)
+y2025 <- filter(yearly, year == 2025)
+
+# Rate ratios with Wald 95% confidence intervals on the log scale
+rate_ratio <- function(a, ta, b, tb) {
+  est <- (a / ta) / (b / tb)
+  se  <- sqrt(1 / a + 1 / b)
+  c(est = est, lo = est * exp(-1.96 * se), hi = est * exp(1.96 * se))
+}
+rr_all  <- rate_ratio(y2025$killed_bccos, y2025$attended, sum(hist_full$killed_bccos), sum(hist_full$attended))
+rr_disp <- rate_ratio(y2025$dispatched_bccos, y2025$attended, sum(hist_full$killed_bccos), sum(hist_full$attended))
+rr_txt  <- function(r) sprintf("%.2f (95%% CI %.2f to %.2f)", r[["est"]], r[["lo"]], r[["hi"]])
+```
+
+The BCCOS tables do not link each bear to the call it came from, so this page uses rates: bears killed (or moved, or hazed) by BCCOS conservation officers per 100 calls they attended. A single call can involve more than one bear, and some calls lead to no action, so a rate of 20 per 100 is not the same as "20% of calls ended in a death". Bears killed by other entities (the tables do not say who these are) are not counted in these rates, because they do not follow from BCCOS attendance.
+
+## Bears killed per 100 attended calls
+
+From 2012 to 2024, BCCOS officers killed between `r f1(min(hist_full$rate_killed))` and `r f1(max(hist_full$rate_killed))` black bears per 100 calls they attended. In 2025, under the new definitions, the rate was `r f1(y2025$rate_killed)` (dispatched and euthanized together). Hover over a point for the counts behind it.
+
+```{r}
+#| label: chart-killed-rate
+# Points with 95% confidence intervals; the two definition periods differ in
+# both colour and shape, so colour is not the only cue.
+plot_df <- yearly |>
+  mutate(year_lab = if_else(partial, paste0(year, " (", months, " months)"), as.character(year)),
+         hover = sprintf("<b>%s</b><br>%s bears killed by BCCOS<br>%s calls attended<br>%.1f per 100 (95%% CI %.1f to %.1f)",
+                         year_lab, fmt(killed_bccos), fmt(attended), rate_killed, lo, hi))
+
+p <- plot_ly()
+for (per in unique(plot_df$period)) {
+  d <- filter(plot_df, period == per)
+  old <- per == "Destroyed (to 2024)"
+  p <- add_trace(p, data = d, x = ~year, y = ~rate_killed, type = "scatter", mode = "markers",
+                 name = per, text = ~hover, hoverinfo = "text",
+                 error_y = list(type = "data", symmetric = FALSE, array = d$hi - d$rate_killed,
+                                arrayminus = d$rate_killed - d$lo, color = eb_col$ink, thickness = 1.2, width = 4),
+                 marker = list(size = 13, symbol = if (old) "circle" else "diamond",
+                               color = if (old) eb_accent(1) else eb_accent(2),
+                               line = list(color = eb_col$ink, width = 1.5)))
+}
+# Sensitivity: dispatched only (welfare kills left out), from 2025
+d_sens <- filter(plot_df, year >= 2025) |>
+  mutate(hover2 = sprintf("<b>%s</b><br>Dispatched only: %.1f per 100", year_lab, rate_dispatched))
+p <- add_trace(p, data = d_sens, x = ~year, y = ~rate_dispatched, type = "scatter", mode = "markers",
+               name = "Dispatched only (from 2025)", text = ~hover2, hoverinfo = "text",
+               visible = "legendonly",
+               marker = list(size = 11, symbol = "diamond-open", color = eb_col$ink, line = list(width = 2)))
+
+p |>
+  layout(
+    xaxis = list(title = "", dtick = 1, fixedrange = TRUE, range = c(2010.5, max(plot_df$year) + 0.5)),
+    yaxis = list(title = "Killed per 100 attended calls", rangemode = "tozero", fixedrange = TRUE),
+    shapes = list(list(type = "line", x0 = 2024.5, x1 = 2024.5, y0 = 0, y1 = 1, yref = "paper",
+                       line = list(color = eb_col$ink, dash = "dot", width = 1.5))),
+    annotations = list(list(x = 2024.5, y = 1, yref = "paper", text = "Definitions<br>changed",
+                            showarrow = FALSE, xanchor = "right", yanchor = "top", align = "right",
+                            font = list(size = 12))),
+    legend = list(orientation = "h", x = 0, y = -0.12),
+    margin = list(t = 20)
+  ) |>
+  config(displayModeBar = FALSE) |>
+  eb_plotly(grid = "y")
+```
+
+[Circles: bears destroyed (to 2024). Diamonds: bears dispatched or euthanized (from 2025). Bars: 95% confidence intervals. Click "Dispatched only" in the legend to show the sensitivity analysis below. 2011 covers April to December, and 2026 covers January to `r format(last_month, "%B")`. Data: BC Conservation Officer Service, predator statistics (black bear). Chart: Emma Branch, CC BY 4.0.]{.small .text-muted}
+
+### Sensitivity analysis: the definition change
+
+Until 2024 the tables report bears "destroyed". From 2025 they separate bears "dispatched" for public safety from bears "euthanized" for welfare reasons, such as a bear critically injured by a vehicle. The historical definition does not say whether welfare kills were included (verify), so the 2025 rate is compared with the 2012 to 2024 rate in two ways:
+
+- **Dispatched and euthanized counted together** (assumes "destroyed" included welfare kills): rate ratio `r rr_txt(rr_all)`.
+- **Dispatched only** (assumes it did not): rate ratio `r rr_txt(rr_disp)`.
+
+Under both assumptions the 2025 rate is lower than the 2012 to 2024 rate. These intervals treat each bear as independent and do not allow for year-to-year variation, which is substantial: the 2025 rate with both counted together (`r f1(y2025$rate_killed)`) is close to the lowest years before the change (`r paste(hist_full$year[hist_full$rate_killed < y2025$rate_killed + 0.6], collapse = " and ")`). One year of data under the new definitions is not enough to say whether the rate has shifted.
+
+## Killed, moved, or hazed
+
+```{r}
+#| label: chart-outcomes-panels
+#| fig-width: 8
+#| fig-height: 6
+#| fig-alt: "Three stacked panels of rates per 100 attended calls by year, 2011 to 2026. Killed ranges from about 15 to 27. Translocated is below 3 throughout. Hazed was between 3 and 7 until 2021 and between 1 and 3 from 2022."
+panels <- yearly |>
+  dplyr::select(year, partial, period, `Killed` = rate_killed, `Translocated (moved)` = rate_trans, `Hazed` = rate_hazed) |>
+  pivot_longer(c(`Killed`, `Translocated (moved)`, `Hazed`), names_to = "outcome", values_to = "rate") |>
+  mutate(outcome = factor(outcome, levels = c("Killed", "Translocated (moved)", "Hazed")))
+
+ggplot(panels, aes(year, rate)) +
+  geom_vline(xintercept = 2024.5, linetype = "22", colour = eb_col$muted, linewidth = 0.4) +
+  geom_line(colour = eb_accent(1), linewidth = 0.8) +
+  geom_point(aes(shape = partial), size = 2.4, fill = eb_accent(1), colour = eb_col$ink, stroke = 0.6) +
+  scale_shape_manual(values = c(`FALSE` = 21, `TRUE` = 1), labels = c("Full year", "Partial year"), name = NULL) +
+  facet_wrap(~ outcome, ncol = 1, scales = "free_y") +
+  scale_x_continuous(breaks = seq(2011, 2026, 1), labels = function(x) ifelse(x %% 5 == 0 | x %in% c(2011, 2026), x, "")) +
+  scale_y_continuous(limits = c(0, NA), expand = expansion(mult = c(0, 0.12))) +
+  labs(x = NULL, y = "Per 100 attended calls",
+       caption = paste("Each panel has its own scale. Dashed line: definitions changed at the start of 2025.", credit, sep = "\n")) +
+  theme_eb(grid = "y")
+```
+
+Lethal outcomes are much more common than non-lethal ones in these tables. Translocations stayed below `r ceiling(max(yearly$rate_trans))` per 100 attended calls in every year. Hazing fell from `r f1(mean(yearly$rate_hazed[yearly$year %in% 2012:2021]))` per 100 on average in 2012 to 2021 to `r f1(mean(yearly$rate_hazed[yearly$year %in% 2022:2025]))` in 2022 to 2025. The tables do not say why; the change could reflect practice, recording, or both (verify).
+
+## Who killed the bears, from 2025
+
+```{r}
+#| label: chart-split
+#| fig-height: 4
+split <- yearly |>
+  filter(year >= 2025) |>
+  mutate(year_lab = if_else(partial, paste0(year, "<br>(to ", format(last_month, "%b"), ")"), as.character(year))) |>
+  dplyr::select(year_lab, `Dispatched by BCCOS` = dispatched_bccos, `Euthanized by BCCOS` = euthanized_bccos,
+                `Dispatched by others` = dispatched_other, `Euthanized by others` = euthanized_other) |>
+  pivot_longer(-year_lab, names_to = "group", values_to = "n") |>
+  group_by(year_lab) |> mutate(share = n / sum(n)) |> ungroup() |>
+  mutate(group = factor(group, levels = c("Dispatched by BCCOS", "Euthanized by BCCOS", "Dispatched by others", "Euthanized by others")))
+
+# Four segments, each labelled in place, so colour is not the only cue
+fills <- c("Dispatched by BCCOS" = eb_accent(1), "Euthanized by BCCOS" = eb_accent(3),
+           "Dispatched by others" = eb_accent(2), "Euthanized by others" = eb_col$white)
+inks  <- c("Dispatched by BCCOS" = eb_col$white, "Euthanized by BCCOS" = eb_col$ink,
+           "Dispatched by others" = eb_col$ink, "Euthanized by others" = eb_col$ink)
+
+p2 <- plot_ly()
+for (g in levels(split$group)) {
+  d <- filter(split, group == g)
+  p2 <- add_trace(p2, data = d, y = ~year_lab, x = ~n, type = "bar", orientation = "h", name = g,
+                  marker = list(color = fills[[g]], line = list(color = eb_col$ink, width = 1.5)),
+                  text = ~ifelse(share >= 0.03, n, ""), textposition = "inside", insidetextanchor = "middle",
+                  textfont = list(color = inks[[g]], size = 14),
+                  hovertemplate = paste0(g, ": %{x} bears<extra></extra>"))
+}
+p2 |>
+  layout(barmode = "stack",
+         xaxis = list(title = "Black bears killed", fixedrange = TRUE),
+         yaxis = list(title = "", autorange = "reversed", fixedrange = TRUE),
+         legend = list(orientation = "h", x = 0, y = 1.02, yanchor = "bottom", traceorder = "normal"),
+         margin = list(t = 40, l = 70, b = 50)) |>
+  config(displayModeBar = FALSE) |>
+  eb_plotly(grid = "x")
+```
+
+[Numbers in the bars are counts of bears. `r credit`]{.small .text-muted}
+
+In 2025, BCCOS officers dispatched `r y2025$dispatched_bccos` black bears and euthanized `r y2025$euthanized_bccos`, and other entities dispatched `r y2025$dispatched_other` and euthanized `r y2025$euthanized_other`. Welfare kills made up `r round(100 * (y2025$euthanized_bccos + y2025$euthanized_other) / (y2025$dispatched_bccos + y2025$euthanized_bccos + y2025$dispatched_other + y2025$euthanized_other))`% of the total.
+
+## Attended calls
+
+```{r}
+#| label: attended-share
+att <- monthly |>
+  group_by(year) |>
+  summarise(received = sum(calls_received), attended = sum(calls_attended), .groups = "drop") |>
+  mutate(share = 100 * attended / received)
+sh <- function(y) f1(att$share[att$year == y])
+sh_range <- range(att$share[att$year %in% 2012:2022])
+```
+
+Rates on this page depend on which calls are attended. Calls attended fell from `r fmt(y2023$attended)` in 2023 to `r fmt(y2024$attended)` in 2024 and `r fmt(y2025$attended)` in 2025. Calls received also fell, so officers attended `r sh(2023)`, `r sh(2024)`, and `r sh(2025)` of every 100 calls received in those years, compared with `r f1(sh_range[1])` to `r f1(sh_range[2])` from 2012 to 2022. Any change in which calls are attended would change the rates above without any change in what happens at an attended call. See the [Trends](trends.qmd) page for calls received.

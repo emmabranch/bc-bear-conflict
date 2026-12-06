@@ -33,3 +33,10 @@ Every data and analysis decision, with the numbers behind it. Newest at the bott
 - Seasons: spring = April and May; summer = June to August.
 - Salmon: 311 populations (POP_ID by species) with a spawner estimate (MAX_ESTIMATE) in every year 2010 to 2024, because survey effort fell over time. Main measure = total spawners in those populations; sensitivity = equal-weight geometric mean index. Salmon data end in 2024.
 - Wildfire: yearly area burned from bc-wildfire-bigquery/results/annual.csv, to 2025.
+
+## Map page (R/03_communities.R, map.qmd, 2026-12-06)
+
+- Community PDFs read with pdftools. Totals check: 303 (2024) and 211 (2025), matching the region tables and the monthly predator statistics.
+- 8 BCCOS regions in the PDFs: Kootenay, Okanagan, Omineca, Peace Liard, Skeena, South Coast, Thompson Cariboo, West Coast. No open boundary file found, so the map shows communities as points and regions as a bar chart.
+- Locations: Canadian Geographical Names Database (NRCan, Open Government Licence – Canada), preferring cities, towns, villages, municipalities, unincorporated places, then reserves. Spelling aliases in the script. Jordan River, Ness Lake, and Quadra Island are placed at the river, lake, and island of the same name. Miller Creek (2024, 1 bear) matches 13 creeks and no community, so it is left off the map and noted.
+- Em agreed 2026-12-06 that per-community circles with popups fit the analysis-only approach (no table, no download).

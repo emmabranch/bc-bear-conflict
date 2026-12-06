@@ -60,7 +60,21 @@
     "href": "map.html",
     "title": "Map",
     "section": "",
-    "text": "To come: an interactive map of black bears killed by BCCOS conservation officers in 2024 and 2025, by COS region and community."
+    "text": "Conservation officers killed 303 black bears in 2024 and 211 in 2025, according to the BC Conservation Officer Service (BCCOS) statistics by community. These are kills by conservation officers only; bears killed by others are not broken down by community. Each circle below is a community, sized by the number of bears killed there. Use the layer switch at top right to change the year, and click a circle for details.\nData: BC Conservation Officer Service, black bear statistics by community, 2024 and 2025. Locations: Canadian Geographical Names Database, Natural Resources Canada (Open Government Licence – Canada). Basemap: Esri (sources credited on the map). Map: Emma Branch, CC BY 4.0.\nIn 2025, communities with five or more bears killed were Ucluelet (13), Campbell River (7), Sechelt (7), Sandspit (6), Burns Lake (5), Fort Nelson (5), Port Hardy (5), Prince George (5), Revelstoke (5), Terrace (5). In 2024 they were Williams Lake (13), Kamloops (11), Nelson (8), Prince George (8), Quesnel (8), Fernie (7), Penticton (7), Pink Mountain (7), Campbell River (6), Sooke (6), Vanderhoof (6), West Kelowna (6), Enderby (5), Kelowna (5), Logan Lake (5), Port Renfrew (5), Summerland (5), Trail (5), Vernon (5). 127 communities are listed for 2024 and 105 for 2025."
+  },
+  {
+    "objectID": "map.html#by-region",
+    "href": "map.html#by-region",
+    "title": "Map",
+    "section": "By region",
+    "text": "By region\n\n\n\n\n\n\nRegions are the eight BCCOS regions used in the statistics. Data: BC Conservation Officer Service, black bear statistics by community. Chart: Emma Branch, CC BY 4.0.\nThe region with the most bears killed was Okanagan in 2024 and West Coast in 2025."
+  },
+  {
+    "objectID": "map.html#reading-the-map",
+    "href": "map.html#reading-the-map",
+    "title": "Map",
+    "section": "Reading the map",
+    "text": "Reading the map\n\nCounts, not rates. A large circle can reflect a large town, many bears nearby, or both. No population or bear-density adjustment is made.\nTwo years only. Community figures are published for 2024 and 2025, so the map cannot show trends by place, and small counts can change a lot from one year to the next.\nDefinitions differ. The 2024 file reports one count, bears dispatched, which matches the 2024 total of bears destroyed. The 2025 file splits kills into bears dispatched for public safety and bears euthanized for welfare reasons, such as a bear critically injured by a vehicle; the map shows both together. Whether the 2024 count included welfare kills is not stated (verify). See Outcomes.\nLocations are approximate. Each circle sits at the place name’s point in the national place names database, not where the bear was killed. Miller Creek (1 bear, 2024) could not be placed, because the name matches several creeks and no community, so it is not on the map."
   },
   {
     "objectID": "trends.html",

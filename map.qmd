@@ -1,10 +1,126 @@
 ---
 title: "Map"
-subtitle: "Black bears killed by BCCOS, by region and community"
+subtitle: "Black bears killed by BCCOS conservation officers, by community and region, 2024 and 2025"
 ---
 
-To come: an interactive map of black bears killed by BCCOS conservation officers in 2024 and 2025, by COS region and community.
+```{r}
+#| label: setup
+#| include: false
+# Data: data/community_kills.csv and data/region_kills.csv, made by
+# R/03_communities.R from the BCCOS community PDFs (not in Git). Community
+# locations are from the Canadian Geographical Names Database (Natural
+# Resources Canada, Open Government Licence - Canada).
+library(dplyr)
+library(tidyr)
+library(leaflet)
+library(plotly)
+source("R/theme_eb.R")
+eb_use("bc-bear-conflict")
 
-<!-- Before building: confirm that showing per-community counts on a map fits the
-     analysis-only approach (no copied tables), and find an openly licensed source
-     for community locations and region boundaries (verify). -->
+community <- readr::read_csv("data/community_kills.csv", show_col_types = FALSE)
+regions   <- readr::read_csv("data/region_kills.csv", show_col_types = FALSE)
+
+tot <- regions |> group_by(year) |> summarise(total = sum(total), .groups = "drop")
+tot24 <- tot$total[tot$year == 2024]
+tot25 <- tot$total[tot$year == 2025]
+n_comm <- community |> count(year)
+unplaced <- filter(community, is.na(lat))
+
+# Communities where at least five bears were killed in a year
+top <- community |> filter(total >= 5) |> arrange(year, desc(total))
+top_list <- function(y) {
+  d <- filter(top, year == y)
+  paste0(d$name, " (", d$total, ")", collapse = ", ")
+}
+top_region <- regions |> group_by(year) |> slice_max(total, n = 1, with_ties = TRUE) |> ungroup()
+```
+
+Conservation officers killed `r tot24` black bears in 2024 and `r tot25` in 2025, according to the BC Conservation Officer Service (BCCOS) statistics by community. These are kills by conservation officers only; bears killed by others are not broken down by community. Each circle below is a community, sized by the number of bears killed there. Use the layer switch at top right to change the year, and click a circle for details.
+
+```{r}
+#| label: map-communities
+#| fig-height: 6.5
+# Circle area is proportional to the count (radius scales with the square root).
+radius <- function(n) 4 + 4 * sqrt(n)
+
+popup_for <- function(d) {
+  detail <- if_else(d$year == 2025,
+                    paste0("<br>", d$dispatched, " dispatched, ", d$euthanized, " euthanized"),
+                    "")
+  paste0("<b>", d$name, "</b><br>", d$year, ": ", d$total,
+         if_else(d$total == 1, " black bear", " black bears"), " killed", detail)
+}
+
+m <- leaflet(options = leafletOptions(minZoom = 4, maxZoom = 11)) |>
+  addProviderTiles(providers$Esri.WorldGrayCanvas) |>
+  fitBounds(-136, 48.3, -114, 59.9)
+
+for (y in c(2025, 2024)) {
+  d <- community |> filter(year == y, !is.na(lat)) |> arrange(desc(total))  # small circles on top
+  m <- m |>
+    addCircleMarkers(data = d, lng = ~lon, lat = ~lat, radius = ~radius(total), group = as.character(y),
+                     color = eb_col$ink, weight = 1.2, opacity = 1,
+                     fillColor = if (y == 2024) eb_accent(1) else eb_accent(2), fillOpacity = 0.75,
+                     popup = popup_for(d), label = ~paste0(name, ": ", total))
+}
+
+# Size key, drawn as HTML circles with the same radius rule
+key_sizes <- c(1, 5, 10)
+key_html <- paste0(
+  "<div style='font-family: Space Mono, monospace; font-size: 12px; line-height: 1.1;'>",
+  "<b style='font-family: Bricolage Grotesque, sans-serif;'>Bears killed</b><br>",
+  paste0("<div style='display:flex; align-items:center; gap:8px; margin-top:4px;'>",
+         "<span style='display:inline-block; width:", 2 * radius(key_sizes), "px; height:", 2 * radius(key_sizes),
+         "px; border-radius:50%; border:1.2px solid ", eb_col$ink, "; background:", eb_col$white, ";'></span>",
+         key_sizes, "</div>", collapse = ""),
+  "</div>")
+
+m |>
+  addLayersControl(baseGroups = c("2025", "2024"), options = layersControlOptions(collapsed = FALSE)) |>
+  addControl(html = key_html, position = "bottomleft") |>
+  addScaleBar(position = "bottomright", options = scaleBarOptions(imperial = FALSE))
+```
+
+[Data: BC Conservation Officer Service, black bear statistics by community, 2024 and 2025. Locations: Canadian Geographical Names Database, Natural Resources Canada (Open Government Licence – Canada). Basemap: Esri (sources credited on the map). Map: Emma Branch, CC BY 4.0.]{.small .text-muted}
+
+In 2025, communities with five or more bears killed were `r top_list(2025)`. In 2024 they were `r top_list(2024)`. `r n_comm$n[n_comm$year == 2024]` communities are listed for 2024 and `r n_comm$n[n_comm$year == 2025]` for 2025.
+
+## By region
+
+```{r}
+#| label: chart-regions
+#| fig-height: 4.4
+# Horizontal bars by COS region, 2024 and 2025 side by side, sorted by the
+# two-year total. 2025 is added first so that, within each region, 2024
+# sits above 2025; the legend is reversed to match.
+reg <- regions |>
+  group_by(region) |> mutate(both = sum(total)) |> ungroup() |>
+  mutate(region = reorder(region, both))
+
+plot_ly() |>
+  add_bars(data = filter(reg, year == 2025), y = ~region, x = ~total, name = "2025", orientation = "h",
+           marker = list(color = eb_accent(2), line = list(color = eb_col$ink, width = 1)),
+           customdata = ~paste0(dispatched, " dispatched, ", euthanized, " euthanized"),
+           hovertemplate = "%{y}, 2025: %{x} bears killed<br>%{customdata}<extra></extra>") |>
+  add_bars(data = filter(reg, year == 2024), y = ~region, x = ~total, name = "2024", orientation = "h",
+           marker = list(color = eb_accent(1), line = list(color = eb_col$ink, width = 1)),
+           hovertemplate = "%{y}, 2024: %{x} bears killed<extra></extra>") |>
+  layout(barmode = "group",
+         xaxis = list(title = list(text = "Black bears killed by BCCOS"), fixedrange = TRUE),
+         yaxis = list(title = "", fixedrange = TRUE, categoryorder = "array", categoryarray = levels(reg$region)),
+         legend = list(orientation = "h", x = 0, y = 1.12, traceorder = "reversed"),
+         margin = list(t = 40)) |>
+  config(displayModeBar = FALSE) |>
+  eb_plotly(grid = "x")
+```
+
+[Regions are the eight BCCOS regions used in the statistics. Data: BC Conservation Officer Service, black bear statistics by community. Chart: Emma Branch, CC BY 4.0.]{.small .text-muted}
+
+The region with the most bears killed was `r paste0(top_region$region[top_region$year == 2024], collapse = " and ")` in 2024 and `r paste0(top_region$region[top_region$year == 2025], collapse = " and ")` in 2025.
+
+## Reading the map
+
+- **Counts, not rates.** A large circle can reflect a large town, many bears nearby, or both. No population or bear-density adjustment is made.
+- **Two years only.** Community figures are published for 2024 and 2025, so the map cannot show trends by place, and small counts can change a lot from one year to the next.
+- **Definitions differ.** The 2024 file reports one count, bears dispatched, which matches the 2024 total of bears destroyed. The 2025 file splits kills into bears dispatched for public safety and bears euthanized for welfare reasons, such as a bear critically injured by a vehicle; the map shows both together. Whether the 2024 count included welfare kills is not stated (verify). See [Outcomes](outcomes.qmd).
+- **Locations are approximate.** Each circle sits at the place name's point in the national place names database, not where the bear was killed.`r if (nrow(unplaced) > 0) paste0(" ", paste(unplaced$name, collapse = ", "), " (", sum(unplaced$total), if (sum(unplaced$total) == 1) " bear" else " bears", ", ", paste(unique(unplaced$year), collapse = ", "), ") could not be placed, because the name matches several creeks and no community, so it is not on the map.") else ""`

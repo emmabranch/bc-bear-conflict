@@ -158,7 +158,35 @@
     "href": "explanations.html",
     "title": "Testing the explanations",
     "section": "",
-    "text": "To come:\n\nThe explanations offered for high-conflict years: spring growing conditions, fall weather and berry production, and salmon returns in some areas.\nCount models (Poisson or negative binomial, depending on overdispersion) of yearly and monthly conflict calls and bears killed against salmon returns, drought, and area burned, with rate ratios and 95% confidence intervals.\nSensitivity analyses, and what these ecological associations can and cannot show."
+    "text": "Common explanations for busy black bear years are a shortage of natural food, from poor berry crops after a dry summer or a late spring, or from low salmon returns, and bears displaced by wildfire.  This page checks whether yearly conflict calls in British Columbia rise and fall with those conditions.\nThese are ecological comparisons: province-wide totals by year, with only 14 full years of calls. They can show whether busy years tend to share a condition, not whether that condition caused the calls. A real but local effect, such as salmon on one coast, could easily be lost in a province-wide total. See the caveats at the end of the page."
+  },
+  {
+    "objectID": "explanations.html#the-four-questions",
+    "href": "explanations.html#the-four-questions",
+    "title": "Testing the explanations",
+    "section": "The four questions",
+    "text": "The four questions\nThe tests were set before looking at the results, one for each explanation:\n\nSalmon. Are August to October calls lower in years with more spawning salmon? Salmon spawners in 311 populations counted every year from 2010 to 2024.\nSummer weather. Are August to October calls higher after a dry or hot summer (June to August), when berry crops can fail?\nSpring weather. Are April to July calls related to spring (April and May) temperature and rainfall, when berry plants flower and early food emerges?\nWildfire. Are calls over the whole year higher in years with more area burned?"
+  },
+  {
+    "objectID": "explanations.html#explore-the-years",
+    "href": "explanations.html#explore-the-years",
+    "title": "Testing the explanations",
+    "section": "Explore the years",
+    "text": "Explore the years\nPick a condition to see each year’s calls against it. Each dot is one year.\n\n\n\n\n\n\nSalmon data end in 2024, so the salmon view has 13 years. The chart shows calls as reported; the models below also allow for the overall trend. Data: BC Conservation Officer Service, predator statistics (black bear); Pacific Salmon Foundation (NuSEDS, CC BY 4.0); based on Environment and Climate Change Canada data; BC Wildfire Service (Open Government Licence – British Columbia). Chart: Emma Branch, CC BY 4.0."
+  },
+  {
+    "objectID": "explanations.html#results",
+    "href": "explanations.html#results",
+    "title": "Testing the explanations",
+    "section": "Results",
+    "text": "Results\n\n\n\n\n\n\nDots are rate ratios from negative binomial models with a linear trend term; lines are 95% confidence intervals. A rate ratio of 1 (dotted line) means no association. Data sources as above. Chart: Emma Branch, CC BY 4.0.\n\nSalmon: rate ratio 0.93, 95% confidence interval 0.75 to 1.16 per doubling of spawners, over 13 years. The equal-weight salmon index, a sensitivity analysis, gave a rate ratio 1.12, 95% confidence interval 0.87 to 1.44.\nSummer weather: rainfall rate ratio 1.02, 95% confidence interval 0.95 to 1.09 per 10 percentage points of average; temperature rate ratio 1.20, 95% confidence interval 0.89 to 1.62 per 1 °C.\nSpring weather: rainfall rate ratio 1.04, 95% confidence interval 0.99 to 1.09 per 10 percentage points; temperature rate ratio 0.91, 95% confidence interval 0.81 to 1.02 per 1 °C.\nWildfire: rate ratio 1.00, 95% confidence interval 0.95 to 1.04 per doubling of area burned.\n\nNone of the six 95% confidence intervals excludes 1, so none of these conditions shows a statistically significant association with yearly calls. Intervals that include 1 do not show that a condition has no effect: with 14 years, only large associations could be detected, and the intervals still allow for moderate associations in either direction.\nA monthly version of the weather comparison (April to October, 109 months, with calendar month and trend in the model) gave a rate ratio 0.94, 95% confidence interval 0.89 to 0.99 per 1 °C warmer than average, and a rate ratio 0.99, 95% confidence interval 0.98 to 1.01 per 10 percentage points of average rainfall, in the same month. Monthly counts are correlated over time, so these intervals are likely too narrow."
+  },
+  {
+    "objectID": "explanations.html#caveats",
+    "href": "explanations.html#caveats",
+    "title": "Testing the explanations",
+    "section": "Caveats",
+    "text": "Caveats\n\nFew years. 14 full years of calls (13 for salmon). Only large associations could show up clearly.\nProvince-wide totals. Conditions differ across BC in the same year: a dry summer in the Okanagan can coincide with a wet one on the north coast. Weather is the average of 9 stations, roughly one per Conservation Officer Service region, and salmon counts are dominated by large runs such as Fraser sockeye and pink salmon.\nCalls are reports. Calls depend on people seeing and reporting bears, not only on bear behaviour, and reporting habits can change over time.\nProxies. No province-wide berry crop survey was used; rainfall and temperature stand in for growing conditions. Area burned does not say where fires were relative to people.\nEcological, not causal. An association between yearly totals does not show that the condition caused the calls.\n\nDetails of the data and models are on the Methods page."
   },
   {
     "objectID": "resources.html",

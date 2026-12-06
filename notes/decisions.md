@@ -25,3 +25,11 @@ Every data and analysis decision, with the numbers behind it. Newest at the bott
 - Sensitivity analysis for the definition change, 2025 compared with 2012 to 2024 pooled: rate ratio 0.84 (95% CI 0.74 to 0.97) counting dispatched and euthanized together, and 0.71 (0.61 to 0.83) counting dispatched only. These Wald intervals ignore year-to-year variation; 2025 is close to the lowest earlier years (2012 and 2020), so no claim of a shift is made from one year.
 - Hazing fell from 5.8 per 100 attended calls (2012 to 2021 average) to 1.7 (2022 to 2025). Reason not stated in the tables (verify).
 - Calls attended per 100 received: 8.9 (2023), 7.2 (2024), 8.2 (2025), compared with 9.2 to 14.3 in 2012 to 2022.
+
+## Covariates for the Explanations page (R/02_covariates.R, 2026-12-06)
+
+- Licences checked 2026-12-06: BC Wildfire Service perimeters and incidents, Open Government Licence – British Columbia; ECCC daily climate data, ECCC Data Services End-use Licence (free use with attribution, "based on Environment and Climate Change Canada data"), also listed on open.canada.ca under the Open Government Licence – Canada; PSF cleaned NuSEDS, CC BY 4.0.
+- Weather: 9 ECCC stations, roughly one per COS region (Comox A, Agassiz RCS, Kamloops Aut, Kelowna, Castlegar BCHPA Dam, Quesnel Airport Auto, Prince George Airport Auto, Smithers, Chetwynd A). A station-month counts if at least 80% of days have mean temperature and 90% have precipitation. Anomalies are against each station's 2012 to 2025 mean for that calendar month (study-period baseline, not a 30-year normal). Province value = mean of stations with data, needing at least 5 of 9 (June 2018 has exactly 5).
+- Seasons: spring = April and May; summer = June to August.
+- Salmon: 311 populations (POP_ID by species) with a spawner estimate (MAX_ESTIMATE) in every year 2010 to 2024, because survey effort fell over time. Main measure = total spawners in those populations; sensitivity = equal-weight geometric mean index. Salmon data end in 2024.
+- Wildfire: yearly area burned from bc-wildfire-bigquery/results/annual.csv, to 2025.

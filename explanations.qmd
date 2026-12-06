@@ -1,10 +1,232 @@
 ---
 title: "Testing the explanations"
-subtitle: "Do salmon returns, drought, and area burned track conflict?"
+subtitle: "Do salmon returns, summer weather, spring weather, and area burned track conflict calls?"
 ---
 
-To come:
+```{r}
+#| label: setup
+#| include: false
+# Data:
+#   data/bccos_black_bear_monthly.csv  made by R/01_read_bccos.R (not in Git)
+#   data/covariates_yearly.csv         made by R/02_covariates.R (not in Git)
+#   data/covariates_monthly.csv        made by R/02_covariates.R (not in Git)
+# Every number on this page is calculated from these files.
+library(dplyr)
+library(tidyr)
+library(plotly)
+library(MASS, include.only = "glm.nb")
+source("R/theme_eb.R")
+eb_use("bc-bear-conflict")
 
-- The explanations offered for high-conflict years: spring growing conditions, fall weather and berry production, and salmon returns in some areas.
-- Count models (Poisson or negative binomial, depending on overdispersion) of yearly and monthly conflict calls and bears killed against salmon returns, drought, and area burned, with rate ratios and 95% confidence intervals.
-- Sensitivity analyses, and what these ecological associations can and cannot show.
+monthly    <- readr::read_csv("data/bccos_black_bear_monthly.csv", show_col_types = FALSE)
+cov_year   <- readr::read_csv("data/covariates_yearly.csv", show_col_types = FALSE)
+cov_month  <- readr::read_csv("data/covariates_monthly.csv", show_col_types = FALSE)
+stations   <- readr::read_csv("data/eccc_stations.csv", show_col_types = FALSE)
+
+fmt <- function(x) format(round(x), big.mark = ",")
+f2  <- function(x) sprintf("%.2f", x)
+
+full_years <- 2012:2025
+
+# Calls per year, in total and in the two parts of the season used below
+yearly <- monthly |>
+  filter(year %in% full_years) |>
+  group_by(year) |>
+  summarise(calls_year   = sum(calls_received),
+            calls_spring = sum(calls_received[month %in% 4:7]),   # April to July
+            calls_fall   = sum(calls_received[month %in% 8:10]),  # August to October
+            .groups = "drop") |>
+  left_join(cov_year, by = "year") |>
+  mutate(t = year - 2018)   # trend term, centred mid-series
+```
+
+Common explanations for busy black bear years are a shortage of natural food, from poor berry crops after a dry summer or a late spring, or from low salmon returns, and bears displaced by wildfire. <!-- Add a source for how these explanations are usually framed (verify). --> This page checks whether yearly conflict calls in British Columbia rise and fall with those conditions.
+
+These are ecological comparisons: province-wide totals by year, with only `r length(full_years)` full years of calls. They can show whether busy years tend to share a condition, not whether that condition caused the calls. A real but local effect, such as salmon on one coast, could easily be lost in a province-wide total. See the caveats at the end of the page.
+
+## The four questions
+
+The tests were set before looking at the results, one for each explanation:
+
+1. **Salmon.** Are August to October calls lower in years with more spawning salmon? Salmon spawners in `r cov_year$salmon_pops[1]` populations counted every year from 2010 to 2024.
+2. **Summer weather.** Are August to October calls higher after a dry or hot summer (June to August), when berry crops can fail?
+3. **Spring weather.** Are April to July calls related to spring (April and May) temperature and rainfall, when berry plants flower and early food emerges?
+4. **Wildfire.** Are calls over the whole year higher in years with more area burned?
+
+## Explore the years
+
+Pick a condition to see each year's calls against it. Each dot is one year.
+
+```{r}
+#| label: models
+# Negative binomial regression for each question, with a linear trend term so
+# that a condition that happens to rise over time is not mistaken for an
+# association. Rate ratios are per doubling (salmon, area burned), per 10
+# percentage points of average rainfall, or per 1 degree C.
+# Wald 95% confidence intervals on the log scale.
+fit_rr <- function(formula, data, terms) {
+  fit <- glm.nb(formula, data = data)
+  s <- coef(summary(fit))
+  tibble(term = terms,
+         rr = exp(s[terms, "Estimate"]),
+         lo = exp(s[terms, "Estimate"] - 1.96 * s[terms, "Std. Error"]),
+         hi = exp(s[terms, "Estimate"] + 1.96 * s[terms, "Std. Error"]),
+         p  = s[terms, "Pr(>|z|)"],
+         n  = nobs(fit))
+}
+
+d_model <- yearly |>
+  mutate(salmon_log2  = log2(salmon_total),
+         salmon_index_log2 = log2(salmon_index),
+         area_log2    = log2(area_burned_ha),
+         summer_rain  = precip_pct_summer / 10,
+         spring_rain  = precip_pct_spring / 10)
+d_salmon <- filter(d_model, !is.na(salmon_total))   # salmon data end in 2024
+
+results <- bind_rows(
+  fit_rr(calls_fall ~ salmon_log2 + t, d_salmon, "salmon_log2") |>
+    mutate(question = "Salmon", label = "Salmon spawners (per doubling)",
+           outcome = "August to October calls", expect = "below 1 if salmon reduce conflict"),
+  fit_rr(calls_fall ~ summer_rain + temp_anom_summer + t, d_model, c("summer_rain", "temp_anom_summer")) |>
+    mutate(question = "Summer weather",
+           label = c("Summer rainfall (per 10 points of average)", "Summer temperature (per 1 \u00b0C)"),
+           outcome = "August to October calls",
+           expect = c("below 1 if dry summers increase conflict", "above 1 if hot summers increase conflict")),
+  fit_rr(calls_spring ~ spring_rain + temp_anom_spring + t, d_model, c("spring_rain", "temp_anom_spring")) |>
+    mutate(question = "Spring weather",
+           label = c("Spring rainfall (per 10 points of average)", "Spring temperature (per 1 \u00b0C)"),
+           outcome = "April to July calls", expect = c("no direction set in advance", "no direction set in advance")),
+  fit_rr(calls_year ~ area_log2 + t, d_model, "area_log2") |>
+    mutate(question = "Wildfire", label = "Area burned (per doubling)",
+           outcome = "Calls for the whole year", expect = "above 1 if fire increases conflict")
+) |>
+  mutate(signif = lo > 1 | hi < 1)
+
+# Sensitivity 1: salmon index that weights every population equally
+sens_salmon <- fit_rr(calls_fall ~ salmon_index_log2 + t, d_salmon, "salmon_index_log2")
+
+# Sensitivity 2: monthly model, April to October, with each month's province-wide
+# temperature and rainfall anomaly, plus trend and calendar month. Monthly
+# counts are correlated over time, so these intervals are likely too narrow.
+d_month <- monthly |>
+  filter(month %in% 4:10) |>
+  left_join(dplyr::select(cov_month, date, temp_anom, precip_pct), by = "date") |>
+  filter(!is.na(temp_anom), !is.na(precip_pct)) |>
+  mutate(t = (year - 2018) + (month - 1) / 12, month_f = factor(month), rain = precip_pct / 10)
+sens_month <- fit_rr(calls_received ~ temp_anom + rain + t + month_f, d_month, c("temp_anom", "rain"))
+
+get <- function(term_name) filter(results, term == term_name)
+```
+
+```{r}
+#| label: chart-explore
+#| fig-height: 5.2
+# One trace per condition; the menu shows one at a time and swaps the axis titles.
+# Salmon and area burned are on log axes, to match the per-doubling models.
+opts <- tribble(
+  ~x,                  ~y,              ~xlab,                                               ~ylab,                        ~log, ~fmt,
+  "salmon_total",      "calls_fall",    "Salmon spawners, consistently counted populations", "Calls, August to October",   TRUE, ",.0f",
+  "precip_pct_summer", "calls_fall",    "Summer rainfall, % of 2012 to 2025 average",        "Calls, August to October",   FALSE, ".0f",
+  "temp_anom_summer",  "calls_fall",    "Summer temperature, \u00b0C above or below average",     "Calls, August to October",   FALSE, "+.1f",
+  "precip_pct_spring", "calls_spring",  "Spring rainfall, % of 2012 to 2025 average",        "Calls, April to July",       FALSE, ".0f",
+  "temp_anom_spring",  "calls_spring",  "Spring temperature, \u00b0C above or below average",     "Calls, April to July",       FALSE, "+.1f",
+  "area_burned_ha",    "calls_year",    "Area burned, hectares",                             "Calls, whole year",          TRUE, ",.0f"
+)
+menu_labels <- c("Salmon spawners", "Summer rainfall", "Summer temperature",
+                 "Spring rainfall", "Spring temperature", "Area burned")
+
+p <- plot_ly()
+for (i in seq_len(nrow(opts))) {
+  d <- yearly |> filter(!is.na(.data[[opts$x[i]]]))
+  p <- add_trace(p, x = d[[opts$x[i]]], y = d[[opts$y[i]]], text = d$year,
+                 type = "scatter", mode = "markers+text", textposition = "top center",
+                 textfont = list(family = "Space Mono, ui-monospace, monospace", size = 10, color = eb_col$muted),
+                 marker = list(size = 13, color = eb_accent(1), line = list(color = eb_col$ink, width = 1.2)),
+                 visible = i == 1, name = menu_labels[i],
+                 hovertemplate = paste0("<b>%{text}</b><br>", menu_labels[i], ": %{x:", opts$fmt[i], "}<br>",
+                                        opts$ylab[i], ": %{y:,}<extra></extra>"))
+}
+
+buttons <- lapply(seq_len(nrow(opts)), function(i) {
+  list(label = menu_labels[i], method = "update",
+       args = list(list(visible = seq_len(nrow(opts)) == i),
+                   list(xaxis.title.text = opts$xlab[i], yaxis.title.text = opts$ylab[i],
+                        xaxis.type = if (opts$log[i]) "log" else "linear")))
+})
+
+p |>
+  layout(
+    showlegend = FALSE,
+    xaxis = list(title = list(text = opts$xlab[1]), type = "log", fixedrange = TRUE, zeroline = FALSE),
+    yaxis = list(title = list(text = opts$ylab[1]), tickformat = ",", fixedrange = TRUE, rangemode = "tozero"),
+    updatemenus = list(list(buttons = buttons, active = 0, x = 0, xanchor = "left", y = 1.16, yanchor = "top",
+                            bgcolor = eb_col$white, bordercolor = eb_col$ink, font = list(size = 13))),
+    margin = list(t = 60)
+  ) |>
+  config(displayModeBar = FALSE) |>
+  eb_plotly(grid = "xy")
+```
+
+[Salmon data end in 2024, so the salmon view has `r nrow(d_salmon)` years. The chart shows calls as reported; the models below also allow for the overall trend. Data: BC Conservation Officer Service, predator statistics (black bear); Pacific Salmon Foundation (NuSEDS, CC BY 4.0); based on Environment and Climate Change Canada data; BC Wildfire Service (Open Government Licence – British Columbia). Chart: Emma Branch, CC BY 4.0.]{.small .text-muted}
+
+## Results
+
+```{r}
+#| label: chart-forest
+#| fig-height: 4.6
+# Dot-and-interval chart of the six rate ratios on a log scale, with a line at 1
+# (no association). Hover gives the outcome, the expected direction, and the
+# number of years.
+r <- results |> mutate(row = rev(seq_len(n())), ylab = label)
+range_x <- c(min(r$lo) * 0.9, max(r$hi) * 1.1)
+
+plot_ly(r, x = ~rr, y = ~row, type = "scatter", mode = "markers",
+        marker = list(size = 13, color = eb_accent(2), line = list(color = eb_col$ink, width = 1.5)),
+        error_x = list(type = "data", symmetric = FALSE, array = ~hi - rr, arrayminus = ~rr - lo,
+                       color = eb_col$ink, thickness = 2, width = 5),
+        customdata = ~paste0(outcome, ", ", n, " years<br>Expected: ", expect),
+        hovertemplate = paste0("<b>%{y}</b><br>Rate ratio %{x:.2f} (95% CI ",
+                               sprintf("%.2f", r$lo), " to ", sprintf("%.2f", r$hi),
+                               ")<br>%{customdata}<extra></extra>")) |>
+  layout(
+    showlegend = FALSE,
+    xaxis = list(title = list(text = "Rate ratio (log scale)"), type = "log", range = log10(range_x),
+                 tickvals = c(0.5, 0.67, 0.8, 1, 1.25, 1.5, 2), fixedrange = TRUE, zeroline = FALSE),
+    yaxis = list(title = "", tickmode = "array", tickvals = r$row, ticktext = r$ylab, fixedrange = TRUE,
+                 range = c(0.4, nrow(r) + 0.6)),
+    shapes = list(list(type = "line", x0 = 1, x1 = 1, y0 = 0, y1 = 1, yref = "paper",
+                       line = list(color = eb_col$ink, width = 1.5, dash = "dot"))),
+    margin = list(l = 10)
+  ) |>
+  config(displayModeBar = FALSE) |>
+  eb_plotly(grid = "x")
+```
+
+[Dots are rate ratios from negative binomial models with a linear trend term; lines are 95% confidence intervals. A rate ratio of 1 (dotted line) means no association. Data sources as above. Chart: Emma Branch, CC BY 4.0.]{.small .text-muted}
+
+```{r}
+#| label: results-text
+#| include: false
+# Plain-language sentence for each estimate, used in the text below
+say <- function(x) sprintf("rate ratio %s, 95%% confidence interval %s to %s", f2(x$rr), f2(x$lo), f2(x$hi))
+n_signif <- sum(results$signif)
+```
+
+- **Salmon:** `r say(get("salmon_log2"))` per doubling of spawners, over `r get("salmon_log2")$n` years. The equal-weight salmon index, a sensitivity analysis, gave a `r say(sens_salmon)`.
+- **Summer weather:** rainfall `r say(get("summer_rain"))` per 10 percentage points of average; temperature `r say(get("temp_anom_summer"))` per 1 °C.
+- **Spring weather:** rainfall `r say(get("spring_rain"))` per 10 percentage points; temperature `r say(get("temp_anom_spring"))` per 1 °C.
+- **Wildfire:** `r say(get("area_log2"))` per doubling of area burned.
+
+`r if (n_signif == 0) "None of the six 95% confidence intervals excludes 1, so none of these conditions shows a statistically significant association with yearly calls." else paste0(n_signif, " of the six 95% confidence intervals ", if (n_signif == 1) "excludes" else "exclude", " 1: ", paste(results$label[results$signif], collapse = "; "), ". With six estimates, roughly one set in four would have at least one interval excluding 1 by chance alone, so this is a lead to follow up rather than a finding.")` Intervals that include 1 do not show that a condition has no effect: with `r length(full_years)` years, only large associations could be detected, and the intervals still allow for moderate associations in either direction.
+
+A monthly version of the weather comparison (April to October, `r sens_month$n[1]` months, with calendar month and trend in the model) gave a `r say(sens_month[1, ])` per 1 °C warmer than average, and a `r say(sens_month[2, ])` per 10 percentage points of average rainfall, in the same month. Monthly counts are correlated over time, so these intervals are likely too narrow.
+
+## Caveats
+
+- **Few years.** `r length(full_years)` full years of calls (`r nrow(d_salmon)` for salmon). Only large associations could show up clearly.
+- **Province-wide totals.** Conditions differ across BC in the same year: a dry summer in the Okanagan can coincide with a wet one on the north coast. Weather is the average of `r nrow(stations)` stations, roughly one per Conservation Officer Service region, and salmon counts are dominated by large runs such as Fraser sockeye and pink salmon.
+- **Calls are reports.** Calls depend on people seeing and reporting bears, not only on bear behaviour, and reporting habits can change over time.
+- **Proxies.** No province-wide berry crop survey was used; rainfall and temperature stand in for growing conditions. Area burned does not say where fires were relative to people.
+- **Ecological, not causal.** An association between yearly totals does not show that the condition caused the calls.
+
+Details of the data and models are on the [Methods](methods.qmd) page.

@@ -7,6 +7,27 @@ toc: false
 <!-- Hero background: plain indigo for now. A data-stripes PNG (one stripe per
      month or year of conflict calls) can be added later as figures/banner_stripes.png. -->
 
+```{r}
+#| label: setup
+#| include: false
+# Numbers for the stat boxes and key findings, calculated from the cleaned
+# monthly series made by R/01_read_bccos.R (not in Git).
+library(dplyr)
+monthly <- readr::read_csv("data/bccos_black_bear_monthly.csv", show_col_types = FALSE)
+full_years <- 2012:2025
+fmt <- function(x) format(round(x), big.mark = ",", trim = TRUE)
+yr <- monthly |> group_by(year) |>
+  summarise(calls = sum(calls_received), attended = sum(calls_attended),
+            killed_bccos = sum(killed_bccos), .groups = "drop")
+latest_full <- max(full_years)
+y_latest <- filter(yr, year == latest_full)
+peak <- yr |> filter(year %in% full_years) |> slice_max(calls, n = 1)
+peak_month <- monthly |> filter(year %in% full_years) |> group_by(month) |>
+  summarise(m = mean(calls_received), .groups = "drop") |> slice_max(m, n = 1)
+share_may_oct <- monthly |> filter(year %in% full_years) |>
+  summarise(s = sum(calls_received[month %in% 5:10]) / sum(calls_received)) |> pull(s)
+```
+
 ::::: {.hero-full .column-screen}
 
 ```{=html}
@@ -19,7 +40,7 @@ toc: false
 
 # Bears, berries, and bins. [Black bear conflict calls and outcomes in British Columbia, 2011 to 2026, and what tracks them.]{.accent}
 
-Monthly conflict calls and outcomes from the BC Conservation Officer Service, tested against salmon returns, drought, and area burned.
+Monthly conflict calls and outcomes from the BC Conservation Officer Service, tested against salmon returns, weather, and area burned.
 
 [See the trends](trends.qmd){.btn .btn-accent} [How it was built](methods.qmd){.btn .btn-ghost} [Code on GitHub](https://github.com/emmabranch/bc-bear-conflict){.btn .btn-ghost}
 
@@ -27,35 +48,39 @@ Monthly conflict calls and outcomes from the BC Conservation Officer Service, te
 
 :::::
 
-<!-- Stat boxes: placeholders until the analysis is done. Fill from the cleaned
-     series, never typed in by hand. -->
+<!-- Stat boxes: calculated from the cleaned series, never typed in by hand. -->
 
 :::: {.stat-row .lift}
 ::: {.stat-box}
-[…]{.num}
+[`r fmt(peak$calls)`]{.num}
 
-[conflict calls, to come]{.lab}
+[conflict calls in `r peak$year`, the busiest year]{.lab}
 :::
 ::: {.stat-box}
-[…]{.num}
+[`r y_latest$killed_bccos`]{.num}
 
-[bears killed, to come]{.lab}
+[black bears killed by conservation officers in `r latest_full`]{.lab}
 :::
 ::: {.stat-box}
-[…]{.num}
+[`r month.abb[peak_month$month]`]{.num}
 
-[peak month, to come]{.lab}
+[busiest month for calls, on average]{.lab}
 :::
 ::: {.stat-box}
-[…]{.num}
+[`r sprintf("%.0f", 100 * y_latest$killed_bccos / y_latest$attended)`]{.num}
 
-[share of attended calls ending in a bear killed, to come]{.lab}
+[bears killed per 100 attended calls in `r latest_full`]{.lab}
 :::
 ::::
 
 ## Key findings
 
-To come.
+- **Calls are seasonal and rising slowly.** `r round(100 * share_may_oct)`% of calls come from May to October, and calls rose by about 2% a year after allowing for the season, with large swings between years. [Trends](trends.qmd)
+- **Some years stand out.** 2022 and 2023 were busier than the trend and usual variation would predict, and 2018 and 2025 were quieter. [Trends](trends.qmd) <!-- Update if the observed-versus-expected results change. -->
+- **Officers attend a small share of calls,** and when they do, bears are killed far more often than they are moved or hazed. [Outcomes](outcomes.qmd)
+- **The definitions changed in 2025.** "Destroyed" became "dispatched" (public safety) and "euthanized" (welfare), so comparisons across the change need care. [Outcomes](outcomes.qmd)
+- **Salmon, weather, and wildfire did not clearly track yearly calls** at the province-wide scale, with only 14 years to compare. [Explanations](explanations.qmd) <!-- Update if the Explanations results change. -->
+- **Kills are spread across the province,** from the West Coast to the Peace. Explore the [Map](map.qmd).
 
 ## About the data
 

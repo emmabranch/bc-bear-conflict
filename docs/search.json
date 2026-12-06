@@ -4,14 +4,28 @@
     "href": "about.html",
     "title": "About",
     "section": "",
-    "text": "Emma Branch is an epidemiologist and PhD candidate in Population and Public Health at the University of British Columbia. This is a personal project. More projects: emmabranch.github.io.\nThis site is not affiliated with or endorsed by the BC Conservation Officer Service."
+    "text": "Black bears live across most of British Columbia, and many communities sit in or beside bear habitat. Each year the BC Conservation Officer Service publishes how many conflict calls it receives about black bears and what happens after an officer attends. Those statistics are often quoted in the news, usually one year at a time.\nThis project puts the monthly series since 2011 together and asks the questions an epidemiologist would ask of any surveillance data:\n\nHow do counts change over time and through the year, once seasonality and the long-term trend are allowed for? (Trends)\nWhat are the rates, with the right denominator, and how much do they move when a definition changes? (Outcomes)\nDo the usual explanations hold up when tested against independent data on salmon, weather, and wildfire? (Explanations)\nWhere are the outcomes, and what can and cannot be read from a map of counts? (Map)"
+  },
+  {
+    "objectID": "about.html#why-black-bear-conflict",
+    "href": "about.html#why-black-bear-conflict",
+    "title": "About",
+    "section": "",
+    "text": "Black bears live across most of British Columbia, and many communities sit in or beside bear habitat. Each year the BC Conservation Officer Service publishes how many conflict calls it receives about black bears and what happens after an officer attends. Those statistics are often quoted in the news, usually one year at a time.\nThis project puts the monthly series since 2011 together and asks the questions an epidemiologist would ask of any surveillance data:\n\nHow do counts change over time and through the year, once seasonality and the long-term trend are allowed for? (Trends)\nWhat are the rates, with the right denominator, and how much do they move when a definition changes? (Outcomes)\nDo the usual explanations hold up when tested against independent data on salmon, weather, and wildfire? (Explanations)\nWhere are the outcomes, and what can and cannot be read from a map of counts? (Map)"
+  },
+  {
+    "objectID": "about.html#calls-as-surveillance-data",
+    "href": "about.html#calls-as-surveillance-data",
+    "title": "About",
+    "section": "Calls as surveillance data",
+    "text": "Calls as surveillance data\nConflict calls behave much like notifiable disease reports. They count events that someone noticed and reported, not every event that happened. They depend on how easy it is to report, on public awareness, and on how calls are recorded. A definition can change partway through the series, as “destroyed” did in 2025. The methods used here, such as rates with confidence intervals, negative binomial models for overdispersed counts, observed-versus-expected comparisons, and sensitivity analyses for a definition change, are standard tools for that kind of data. The Methods page sets out the details and the limitations."
   },
   {
     "objectID": "about.html#about-the-author",
     "href": "about.html#about-the-author",
     "title": "About",
-    "section": "",
-    "text": "Emma Branch is an epidemiologist and PhD candidate in Population and Public Health at the University of British Columbia. This is a personal project. More projects: emmabranch.github.io.\nThis site is not affiliated with or endorsed by the BC Conservation Officer Service."
+    "section": "About the author",
+    "text": "About the author\nEmma Branch is an epidemiologist and PhD candidate in Population and Public Health at the University of British Columbia. This is a personal project. More projects: emmabranch.github.io.\nThis site is not affiliated with or endorsed by the BC Conservation Officer Service. The figures are theirs; the charts, models, and interpretation are mine.\nThis project was made on the territories of the Coast Salish peoples, including the kʷikʷəƛ̓əm (Kwikwetlem) First Nation."
   },
   {
     "objectID": "methods.html",
@@ -144,14 +158,14 @@
     "href": "index.html",
     "title": "Bears, berries, and bins. Black bear conflict calls and outcomes in British Columbia, 2011 to 2026, and what tracks them.",
     "section": "",
-    "text": "Personal project by Emma Branch · R · Quarto · count models\n\n\nMonthly conflict calls and outcomes from the BC Conservation Officer Service, tested against salmon returns, drought, and area burned.\nSee the trends How it was built Code on GitHub"
+    "text": "Personal project by Emma Branch · R · Quarto · count models\n\n\nMonthly conflict calls and outcomes from the BC Conservation Officer Service, tested against salmon returns, weather, and area burned.\nSee the trends How it was built Code on GitHub"
   },
   {
     "objectID": "index.html#key-findings",
     "href": "index.html#key-findings",
     "title": "Bears, berries, and bins. Black bear conflict calls and outcomes in British Columbia, 2011 to 2026, and what tracks them.",
     "section": "Key findings",
-    "text": "Key findings\nTo come."
+    "text": "Key findings\n\nCalls are seasonal and rising slowly. 87% of calls come from May to October, and calls rose by about 2% a year after allowing for the season, with large swings between years. Trends\nSome years stand out. 2022 and 2023 were busier than the trend and usual variation would predict, and 2018 and 2025 were quieter. Trends \nOfficers attend a small share of calls, and when they do, bears are killed far more often than they are moved or hazed. Outcomes\nThe definitions changed in 2025. “Destroyed” became “dispatched” (public safety) and “euthanized” (welfare), so comparisons across the change need care. Outcomes\nSalmon, weather, and wildfire did not clearly track yearly calls at the province-wide scale, with only 14 years to compare. Explanations \nKills are spread across the province, from the West Coast to the Peace. Explore the Map."
   },
   {
     "objectID": "index.html#about-the-data",

@@ -198,6 +198,27 @@ p2 |>
 
 In 2025, BCCOS officers dispatched `r y2025$dispatched_bccos` black bears and euthanized `r y2025$euthanized_bccos`, and other entities dispatched `r y2025$dispatched_other` and euthanized `r y2025$euthanized_other`. Welfare kills made up `r round(100 * (y2025$euthanized_bccos + y2025$euthanized_other) / (y2025$dispatched_bccos + y2025$euthanized_bccos + y2025$dispatched_other + y2025$euthanized_other))`% of the total.
 
+## 2026 so far
+
+```{r}
+#| label: ytd-2026
+# First like-for-like comparison under the new definitions: January to the
+# latest reported month of 2026 against the same months of 2025. Rates are BCCOS
+# kills per 100 attended calls; rate ratios use the Wald interval defined above.
+ytd_months <- unique(monthly$month[monthly$year == max(monthly$year)])
+ytd <- monthly |>
+  filter(year %in% c(2025, 2026), month %in% ytd_months) |>
+  group_by(year) |>
+  summarise(received = sum(calls_received), attended = sum(calls_attended),
+            killed = sum(killed_bccos), dispatched = sum(dispatched_bccos), .groups = "drop")
+y25 <- filter(ytd, year == 2025); y26 <- filter(ytd, year == 2026)
+rr_ytd_killed <- rate_ratio(y26$killed, y26$attended, y25$killed, y25$attended)
+rr_ytd_disp   <- rate_ratio(y26$dispatched, y26$attended, y25$dispatched, y25$attended)
+ytd_lab <- paste0("January to ", month.name[max(ytd_months)])
+```
+
+2025 and 2026 use the same definitions, so they can be compared directly. From `r ytd_lab` 2026, BCCOS officers attended `r fmt(y26$attended)` calls and killed `r y26$killed` black bears (`r f1(100 * y26$killed / y26$attended)` per 100 attended calls), compared with `r fmt(y25$attended)` calls and `r y25$killed` bears (`r f1(100 * y25$killed / y25$attended)` per 100) in the same months of 2025. The rate ratio, 2026 compared with 2025, is `r rr_txt(rr_ytd_killed)` for dispatched and euthanized together, and `r rr_txt(rr_ytd_disp)` for dispatched only. `r if (rr_ytd_killed[["lo"]] <= 1 && rr_ytd_killed[["hi"]] >= 1) "The interval includes 1, so there is no clear difference so far." else "The interval excludes 1."` The remaining months of 2026 include the busiest part of the season, so the full-year figure may differ.
+
 ## Attended calls
 
 ```{r}

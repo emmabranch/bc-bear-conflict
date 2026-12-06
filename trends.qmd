@@ -181,3 +181,166 @@ ggplot(trend_yearly, aes(year)) +
        caption = paste("Dots: reported calls. Line: model trend (yearly sum of the fitted monthly values).", credit, sep = "\n")) +
   theme_eb(grid = "y")
 ```
+
+## Unusually busy years
+
+```{r}
+#| label: excess-model
+# Observed versus expected calls for each year, in the style of an excess
+# mortality analysis. For each year, the trend-and-season model above is fitted
+# to all the other full years (leaving that year out), and used to predict the
+# year's calls. The 95% prediction interval comes from simulation: 5,000 draws
+# of the model coefficients (allowing for their uncertainty) and, for each, a
+# negative binomial draw of every month's calls, summed over the year. A year
+# whose observed calls fall outside its interval was busier or quieter than the
+# trend and the usual year-to-year variation would suggest. 2026 covers the
+# months reported so far.
+set.seed(2026)
+n_sim <- 5000
+excess_years <- c(full_years, max(monthly$year))
+
+predict_year <- function(y) {
+  train <- filter(model_data, year != y, year %in% c(min(monthly$year), full_years))
+  fit   <- glm.nb(calls_received ~ t + month_f, data = train)
+  new   <- filter(model_data, year == y)
+  X     <- model.matrix(~ t + month_f, data = new)
+  betas <- MASS::mvrnorm(n_sim, coef(fit), vcov(fit))
+  mu    <- exp(X %*% t(betas))                        # months x simulations
+  draws <- matrix(rnbinom(length(mu), size = fit$theta, mu = mu), nrow = nrow(mu))
+  totals <- colSums(draws)
+  tibble(year = y, months = nrow(new),
+         observed = sum(new$calls_received),
+         expected = sum(exp(X %*% coef(fit))),
+         lo = unname(quantile(totals, 0.025)),
+         hi = unname(quantile(totals, 0.975)))
+}
+
+excess <- purrr::map(excess_years, predict_year) |>
+  purrr::list_rbind() |>
+  mutate(ratio = observed / expected,
+         status = case_when(observed > hi ~ "Busier than expected",
+                            observed < lo ~ "Quieter than expected",
+                            TRUE ~ "Within the expected range"),
+         label = if_else(months < 12, paste0(year, " (Jan to ", month.abb[months], ")"), as.character(year)))
+
+busier  <- filter(excess, status == "Busier than expected")
+quieter <- filter(excess, status == "Quieter than expected")
+pct_txt <- function(d) paste0(d$year, " (", sprintf("%+.0f%%", 100 * (d$ratio - 1)), ")", collapse = " and ")
+y26 <- filter(excess, months < 12)
+```
+
+The trend line above smooths over large swings between years. To see which years stood out, each year's calls were compared with the number expected from the trend and the usual seasonal pattern, using a model fitted to the other years, in the same way that excess mortality is estimated. `r if (nrow(busier) > 0) paste0("Calls were higher than the 95% prediction interval in ", pct_txt(busier), ", ")``r if (nrow(quieter) > 0) paste0("and lower in ", pct_txt(quieter), ".")` Every other full year fell within its interval. So far in `r y26$year` (January to `r month.name[y26$months]`), calls are `r sprintf("%.0f%%", 100 * abs(y26$ratio - 1))` `r if (y26$ratio < 1) "below" else "above"` expected, `r if (y26$status == "Within the expected range") "within" else "outside"` the 95% prediction interval. Reasons for individual busy or quiet years are not recorded in these statistics.
+
+```{r}
+#| label: chart-excess
+#| fig-height: 4.6
+# Lavender bars: 95% prediction interval, as a percentage of expected. Dots:
+# observed calls as a percentage of expected. Years outside their interval are
+# honey diamonds; years inside are indigo circles (shape and colour both differ).
+ex <- excess |>
+  mutate(obs_pct = 100 * ratio, lo_pct = 100 * lo / expected, hi_pct = 100 * hi / expected,
+         outside = status != "Within the expected range",
+         hover = sprintf("<b>%s</b><br>Observed: %s calls<br>Expected: %s (95%% PI %s to %s)<br>%+.0f%% vs expected<br>%s",
+                         label, fmt(observed), fmt(expected), fmt(lo), fmt(hi), 100 * (ratio - 1), status))
+
+plot_ly(ex) |>
+  add_bars(x = ~year, y = ~hi_pct - lo_pct, base = ~lo_pct, width = 0.6, hoverinfo = "skip",
+           marker = list(color = eb_accent(3), line = list(color = eb_col$ink, width = 0.8)),
+           name = "95% prediction interval") |>
+  add_trace(data = filter(ex, !outside), x = ~year, y = ~obs_pct, type = "scatter", mode = "markers",
+            marker = list(size = 13, symbol = "circle", color = eb_accent(1), line = list(color = eb_col$ink, width = 1.5)),
+            text = ~hover, hoverinfo = "text", name = "Within the expected range") |>
+  add_trace(data = filter(ex, outside), x = ~year, y = ~obs_pct, type = "scatter", mode = "markers",
+            marker = list(size = 15, symbol = "diamond", color = eb_accent(2), line = list(color = eb_col$ink, width = 1.5)),
+            text = ~hover, hoverinfo = "text", name = "Outside the expected range") |>
+  layout(
+    xaxis = list(title = "", tickmode = "array", tickvals = ex$year,
+                 ticktext = if_else(ex$months < 12, paste0(ex$year, "*"), as.character(ex$year)), fixedrange = TRUE),
+    yaxis = list(title = list(text = "Observed calls, % of expected"), ticksuffix = "%", fixedrange = TRUE),
+    shapes = list(list(type = "line", x0 = 0, x1 = 1, xref = "paper", y0 = 100, y1 = 100,
+                       line = list(color = eb_col$ink, width = 1.5, dash = "dot"))),
+    legend = list(orientation = "h", x = 0, y = 1.13),
+    margin = list(t = 40)
+  ) |>
+  config(displayModeBar = FALSE) |>
+  eb_plotly(grid = "y")
+```
+
+[Expected calls for each year come from a negative binomial model of monthly calls (trend and calendar month) fitted to the other years. The dotted line is 100% (as expected). \*`r y26$year` covers January to `r month.name[y26$months]`. The intervals treat months as independent, so they are likely somewhat too narrow. `r credit`]{.small .text-muted}
+
+## Is the season shifting?
+
+```{r}
+#| label: timing
+# Timing of each full year's calls: the points in the year by which 10%, 50%,
+# and 90% of that year's calls had come in. Monthly counts are accumulated and
+# interpolated linearly within each month, so the result is approximate (to
+# within a few days). Months elapsed are converted to calendar dates using a
+# non-leap year. A linear regression of each timing point on year gives the
+# trend in days per decade, with a 95% confidence interval.
+timing <- monthly |>
+  filter(year %in% full_years) |>
+  arrange(year, month) |>
+  group_by(year) |>
+  summarise(q = list(approx(c(0, cumsum(calls_received)) / sum(calls_received), 0:12,
+                            xout = c(0.1, 0.5, 0.9), ties = "ordered")$y), .groups = "drop") |>
+  mutate(p10 = purrr::map_dbl(q, 1), p50 = purrr::map_dbl(q, 2), p90 = purrr::map_dbl(q, 3)) |>
+  dplyr::select(-q) |>
+  mutate(across(c(p10, p50, p90), ~ as.Date("2001-01-01") + round(.x * 365 / 12), .names = "{.col}_date"))
+
+days_per_decade <- function(v) {
+  fit <- lm(timing[[v]] * 365 / 12 ~ timing$year)
+  10 * c(est = coef(fit)[[2]], confint(fit)[2, ])
+}
+shift <- purrr::map(c(p10 = "p10", p50 = "p50", p90 = "p90"), days_per_decade)
+# Negative values are earlier, positive later; the interval is printed with signs
+shift_txt <- function(s) {
+  n <- round(abs(s[1]))
+  sprintf("%s by %d %s per decade (95%% CI %+.1f to %+.1f days)",
+          if (s[1] < 0) "earlier" else "later", n, if (n == 1) "day" else "days", s[2], s[3])
+}
+ci_note <- function(s) if (s[2] <= 0 && s[3] >= 0)
+  "the confidence interval includes no change, so this is not clear evidence of a shift" else
+  "the confidence interval excludes no change"
+d_fmt <- function(d) format(d, "%B %e") |> stringr::str_squish()
+```
+
+Calls do not just rise and fall from year to year; the timing within the year also varies. For each full year, the chart marks when 10%, half, and 90% of that year's calls had come in. On average, half of a year's calls had come in by about `r d_fmt(mean(timing$p50_date))`.
+
+The halfway point moved `r shift_txt(shift$p50)`; `r ci_note(shift$p50)`. For the start of the season (10% of calls), the change was `r shift_txt(shift$p10)`, and for the end (90%), `r shift_txt(shift$p90)`. With `r nrow(timing)` years and monthly data, only fairly large shifts could be measured precisely.
+
+```{r}
+#| label: chart-timing
+#| fig-height: 5.6
+# Dumbbell chart: an ink line from the 10% point to the 90% point for each year,
+# with an indigo dot at the halfway point. Hover gives the dates.
+tm <- timing |>
+  mutate(hover = sprintf("<b>%d</b><br>10%% of calls by %s<br>Half by %s<br>90%% by %s",
+                         year, d_fmt(p10_date), d_fmt(p50_date), d_fmt(p90_date)))
+p <- plot_ly()
+for (i in seq_len(nrow(tm))) {
+  p <- add_segments(p, x = tm$p10_date[i], xend = tm$p90_date[i], y = tm$year[i], yend = tm$year[i],
+                    line = list(color = eb_col$ink, width = 2), hoverinfo = "skip", showlegend = FALSE)
+}
+p |>
+  add_trace(data = tm, x = ~p10_date, y = ~year, type = "scatter", mode = "markers", name = "10% of calls",
+            marker = list(size = 9, symbol = "line-ns", color = eb_col$ink, line = list(color = eb_col$ink, width = 2.5)),
+            text = ~hover, hoverinfo = "text") |>
+  add_trace(data = tm, x = ~p90_date, y = ~year, type = "scatter", mode = "markers", name = "90% of calls",
+            marker = list(size = 9, symbol = "line-ns", color = eb_col$ink, line = list(color = eb_col$ink, width = 2.5)),
+            text = ~hover, hoverinfo = "text") |>
+  add_trace(data = tm, x = ~p50_date, y = ~year, type = "scatter", mode = "markers", name = "Half of calls",
+            marker = list(size = 13, color = eb_accent(1), line = list(color = eb_col$ink, width = 1.5)),
+            text = ~hover, hoverinfo = "text") |>
+  layout(
+    showlegend = FALSE,
+    xaxis = list(title = "", type = "date", tickformat = "%b", dtick = "M1", fixedrange = TRUE,
+                 range = as.character(c(as.Date("2001-04-01"), as.Date("2001-11-15")))),
+    yaxis = list(title = "", range = c(max(tm$year) + 0.6, min(tm$year) - 0.6), dtick = 1, fixedrange = TRUE),
+    margin = list(t = 10)
+  ) |>
+  config(displayModeBar = FALSE) |>
+  eb_plotly(grid = "x")
+```
+
+[For each year, the line runs from the date by which 10% of that year's calls had come in to the date by which 90% had, and the dot marks the halfway point. Dates are estimated from monthly totals. `r credit`]{.small .text-muted}

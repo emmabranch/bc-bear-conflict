@@ -40,3 +40,9 @@ Every data and analysis decision, with the numbers behind it. Newest at the bott
 - 8 BCCOS regions in the PDFs: Kootenay, Okanagan, Omineca, Peace Liard, Skeena, South Coast, Thompson Cariboo, West Coast. No open boundary file found, so the map shows communities as points and regions as a bar chart.
 - Locations: Canadian Geographical Names Database (NRCan, Open Government Licence – Canada), preferring cities, towns, villages, municipalities, unincorporated places, then reserves. Spelling aliases in the script. Jordan River, Ness Lake, and Quadra Island are placed at the river, lake, and island of the same name. Miller Creek (2024, 1 bear) matches 13 creeks and no community, so it is left off the map and noted.
 - Em agreed 2026-12-06 that per-community circles with popups fit the analysis-only approach (no table, no download).
+
+## Extra analyses (2026-12-06, Em asked for all three)
+
+- Unusually busy years (Trends): leave-one-year-out NB model (trend + month), 5,000-simulation 95% prediction intervals for yearly totals. Outside interval: 2022 (+23%) and 2023 (+37%) busier; 2018 (-23%) and 2025 (-43%) quieter. 2026 Jan to Jul 7% below expected, within interval. Intervals treat months as independent (likely too narrow).
+- Season timing (Trends): 10%, 50%, 90% points from interpolated cumulative monthly counts. Halfway point earlier by 21 days per decade (95% CI -41.3 to +0.2); start -5 (-11.4 to +1.7); end +1 (-5.4 to +6.4).
+- 2026 so far (Outcomes): Jan to Jul 2026 vs Jan to Jul 2025, BCCOS kills per 100 attended: 15.3 vs 18.7, RR 0.82 (0.63 to 1.07); dispatched only 0.81 (0.61 to 1.08).

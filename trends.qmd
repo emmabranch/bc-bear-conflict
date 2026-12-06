@@ -1,10 +1,183 @@
 ---
 title: "Trends and seasonality"
-subtitle: "Conflict calls and outcomes by year and by month"
+subtitle: "Black bear conflict calls by year and by month, April 2011 to July 2026"
 ---
 
-To come:
+```{r}
+#| label: setup
+#| include: false
+# Data: data/bccos_black_bear_monthly.csv, made by R/01_read_bccos.R from the
+# BCCOS DOCX files. The file is not in Git, because the source data may not be
+# redistributed. Every number on this page is calculated from it.
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+library(plotly)
+library(MASS, include.only = "glm.nb")
+source("R/theme_eb.R")
+eb_use("bc-bear-conflict")
 
-- Calls received, calls attended, and bears killed by year, 2012 to 2025, with 2011 (April to December) and 2026 (to date) marked as partial years.
-- Seasonality by month, with an interactive chart to compare years.
-- A trend model for monthly calls (negative binomial, with month terms for seasonality).
+monthly <- readr::read_csv("data/bccos_black_bear_monthly.csv", show_col_types = FALSE)
+
+full_years <- 2012:2025
+first_month <- min(monthly$date)
+last_month  <- max(monthly$date)
+fmt <- function(x) format(round(x), big.mark = ",")
+credit <- "Data: BC Conservation Officer Service, predator statistics (black bear).\nChart: Emma Branch, CC BY 4.0."
+
+yearly <- monthly |>
+  group_by(year) |>
+  summarise(calls = sum(calls_received), months = n(), .groups = "drop") |>
+  mutate(partial = months < 12,
+         label = case_when(year == min(year) ~ paste0(year, "\nApr to Dec"),
+                           year == max(year) ~ paste0(year, "\nJan to ", month.abb[max(monthly$month[monthly$year == max(year)])]),
+                           TRUE ~ as.character(year)))
+
+peak_year <- yearly |> filter(!partial) |> slice_max(calls, n = 1)
+low_year  <- yearly |> filter(!partial) |> slice_min(calls, n = 1)
+
+month_means <- monthly |>
+  filter(year %in% full_years) |>
+  group_by(month) |>
+  summarise(mean_calls = mean(calls_received), .groups = "drop")
+peak_month <- month_means |> slice_max(mean_calls, n = 1)
+share_may_oct <- monthly |>
+  filter(year %in% full_years) |>
+  summarise(s = sum(calls_received[month %in% 5:10]) / sum(calls_received)) |>
+  pull(s)
+```
+
+Conflict calls are calls about black bears to the Report All Poachers and Polluters (RAPP) line. Call volume reflects how often people see and report bears as well as how often bears get into conflict, so these charts describe reports, not bear behaviour directly. See [Methods](methods.qmd).
+
+## Calls by year
+
+From `r min(full_years)` to `r max(full_years)`, yearly calls ranged from `r fmt(low_year$calls)` in `r low_year$year` to `r fmt(peak_year$calls)` in `r peak_year$year`.
+
+```{r}
+#| label: chart-yearly
+#| fig-width: 8
+#| fig-height: 4.2
+#| fig-alt: "Bar chart of black bear conflict calls received by year. Full years are indigo bars; the partial first and last years are pale bars labelled with the months they cover."
+ggplot(yearly, aes(factor(year), calls)) +
+  geom_col(aes(fill = partial), colour = eb_col$ink, linewidth = 0.5, width = 0.75) +
+  scale_x_discrete(labels = setNames(yearly$label, yearly$year)) +
+  scale_fill_manual(values = c(`FALSE` = eb_accent(1), `TRUE` = eb_accent(3)), guide = "none") +
+  scale_y_continuous(labels = scales::label_comma(), expand = expansion(mult = c(0, 0.08))) +
+  labs(x = NULL, y = "Calls received", caption = credit) +
+  theme_eb(grid = "y")
+```
+
+## Seasonality
+
+Calls rise in April, stay high from May to October, and fall away in winter, when most bears are in their dens. Across `r min(full_years)` to `r max(full_years)`, May to October accounted for `r round(100 * share_may_oct)`% of calls, and the busiest month on average was `r month.name[peak_month$month]` (`r fmt(peak_month$mean_calls)` calls). Pick a year to compare it with the average.
+
+```{r}
+#| label: chart-seasonality
+# One grey line per year, the full-year average in honey (drawn over an ink line
+# so it reads on paper), and a menu that highlights one year in indigo.
+years <- sort(unique(monthly$year))
+grey <- eb_col$context
+
+p <- plot_ly()
+for (y in years) {
+  d <- filter(monthly, year == y)
+  p <- add_trace(p, data = d, x = ~month, y = ~calls_received, type = "scatter", mode = "lines",
+                 name = as.character(y), line = list(color = grey, width = 1.5),
+                 hovertemplate = paste0(y, ", %{text}: %{y:,} calls<extra></extra>"),
+                 text = month.name[d$month])
+}
+n_years <- length(years)
+p <- p |>
+  add_trace(data = month_means, x = ~month, y = ~mean_calls, type = "scatter", mode = "lines",
+            name = "outline", line = list(color = eb_col$ink, width = 6), hoverinfo = "skip") |>
+  add_trace(data = month_means, x = ~month, y = ~mean_calls, type = "scatter", mode = "lines",
+            name = paste0("Average, ", min(full_years), " to ", max(full_years)),
+            line = list(color = eb_accent(2), width = 3.5),
+            hovertemplate = "Average, %{text}: %{y:,.0f} calls<extra></extra>",
+            text = month.name[month_means$month])
+
+# Menu: each button colours one year indigo and keeps the rest grey
+style_for <- function(highlight) {
+  cols <- ifelse(years == highlight, eb_accent(1), grey)
+  wids <- ifelse(years == highlight, 3.5, 1.5)
+  list(list(line.color = c(as.list(cols), eb_col$ink, eb_accent(2)),
+            line.width = c(as.list(wids), 6, 3.5)))
+}
+buttons <- c(
+  list(list(label = "No year highlighted", method = "restyle", args = style_for(NA))),
+  lapply(rev(years), function(y) list(label = as.character(y), method = "restyle", args = style_for(y)))
+)
+
+p |>
+  layout(
+    showlegend = FALSE,
+    xaxis = list(title = "", tickmode = "array", tickvals = 1:12, ticktext = month.abb, fixedrange = TRUE),
+    yaxis = list(title = "Calls received", tickformat = ",", fixedrange = TRUE, rangemode = "tozero"),
+    updatemenus = list(list(buttons = buttons, active = 0, x = 0, xanchor = "left", y = 1.15, yanchor = "top",
+                            bgcolor = eb_col$white, bordercolor = eb_col$ink, font = list(size = 13))),
+    margin = list(t = 60)
+  ) |>
+  config(displayModeBar = FALSE) |>
+  eb_plotly(grid = "y")
+```
+
+[Grey lines are single years, and the honey line is the average for full years. `r credit`]{.small .text-muted}
+
+## Year by month
+
+```{r}
+#| label: chart-heatmap
+#| fig-width: 8
+#| fig-height: 5.2
+#| fig-alt: "Heatmap of conflict calls by year (rows) and month (columns), shaded from pale to dark indigo. The darkest cells fall from May to October, and in 2022 and 2023."
+heat <- monthly |>
+  complete(year = full_seq(year, 1), month = 1:12) |>
+  mutate(month_lab = factor(month.abb[month], levels = month.abb))
+
+ggplot(heat, aes(month_lab, factor(year, levels = rev(sort(unique(year)))), fill = calls_received)) +
+  geom_tile(colour = eb_col$paper, linewidth = 0.8) +
+  scale_fill_eb_seq(name = "Calls received", labels = scales::label_comma(), na.value = eb_col$paper) +
+  labs(x = NULL, y = NULL, caption = paste("Blank cells: months not reported (January to March 2011) or not yet reported.", credit, sep = "\n")) +
+  theme_eb(grid = "none") +
+  theme(legend.key.width = unit(2.2, "cm"), axis.line.x = element_blank(), axis.ticks.x = element_blank())
+```
+
+## Trend
+
+```{r}
+#| label: trend-model
+# Negative binomial regression of monthly calls on time (in years) with a term
+# for each calendar month, so the trend is net of seasonality. A Poisson model
+# is not suitable: its Pearson dispersion statistic is far above 1.
+model_data <- monthly |>
+  mutate(t = as.numeric(date - first_month) / 365.25, month_f = factor(month))
+fit_pois <- glm(calls_received ~ t + month_f, family = poisson, data = model_data)
+dispersion <- sum(residuals(fit_pois, type = "pearson")^2) / fit_pois$df.residual
+fit_nb <- glm.nb(calls_received ~ t + month_f, data = model_data)
+est <- coef(summary(fit_nb))["t", ]
+rr  <- exp(est[["Estimate"]] + c(0, -1.96, 1.96) * est[["Std. Error"]])
+pct <- function(x) sprintf("%.1f%%", 100 * (x - 1))
+model_data$fitted <- fitted(fit_nb)
+```
+
+After allowing for seasonality, monthly calls rose by an average of `r pct(rr[1])` a year from `r format(first_month, "%B %Y")` to `r format(last_month, "%B %Y")` (rate ratio per year `r sprintf("%.3f", rr[1])`, 95% confidence interval `r sprintf("%.3f", rr[2])` to `r sprintf("%.3f", rr[3])`). The counts are strongly overdispersed (Pearson dispersion `r round(dispersion)` under a Poisson model), so a negative binomial model is used. Year-to-year swings are large compared with this average trend, and the interval does not allow for correlation between neighbouring months, so it is likely too narrow. Details are on the [Methods](methods.qmd) page.
+
+```{r}
+#| label: chart-trend
+#| fig-width: 8
+#| fig-height: 3.8
+#| fig-alt: "Dot and line chart of conflict calls per full year, 2012 to 2025. Indigo dots are reported calls and an ink line is the model trend, which rises slowly while the dots swing widely above and below it."
+trend_yearly <- model_data |>
+  filter(year %in% full_years) |>
+  group_by(year) |>
+  summarise(reported = sum(calls_received), model = sum(fitted), .groups = "drop")
+
+ggplot(trend_yearly, aes(year)) +
+  geom_line(aes(y = model), colour = eb_col$ink, linewidth = 0.9) +
+  geom_point(aes(y = reported), shape = 21, size = 3.2, fill = eb_accent(1), colour = eb_col$ink, stroke = 0.6) +
+  scale_x_continuous(breaks = full_years) +
+  scale_y_continuous(labels = scales::label_comma(), limits = c(0, NA), expand = expansion(mult = c(0, 0.06))) +
+  labs(x = NULL, y = "Calls received per year",
+       caption = paste("Dots: reported calls. Line: model trend (yearly sum of the fitted monthly values).", credit, sep = "\n")) +
+  theme_eb(grid = "y")
+```

@@ -67,7 +67,35 @@
     "href": "trends.html",
     "title": "Trends and seasonality",
     "section": "",
-    "text": "To come:\n\nCalls received, calls attended, and bears killed by year, 2012 to 2025, with 2011 (April to December) and 2026 (to date) marked as partial years.\nSeasonality by month, with an interactive chart to compare years.\nA trend model for monthly calls (negative binomial, with month terms for seasonality)."
+    "text": "Conflict calls are calls about black bears to the Report All Poachers and Polluters (RAPP) line. Call volume reflects how often people see and report bears as well as how often bears get into conflict, so these charts describe reports, not bear behaviour directly. See Methods."
+  },
+  {
+    "objectID": "trends.html#calls-by-year",
+    "href": "trends.html#calls-by-year",
+    "title": "Trends and seasonality",
+    "section": "Calls by year",
+    "text": "Calls by year\nFrom 2012 to 2025, yearly calls ranged from 13,672 in 2025 to 27,356 in 2023."
+  },
+  {
+    "objectID": "trends.html#seasonality",
+    "href": "trends.html#seasonality",
+    "title": "Trends and seasonality",
+    "section": "Seasonality",
+    "text": "Seasonality\nCalls rise in April, stay high from May to October, and fall away in winter, when most bears are in their dens. Across 2012 to 2025, May to October accounted for 87% of calls, and the busiest month on average was September (3,770 calls). Pick a year to compare it with the average.\n\n\n\n\n\n\nGrey lines are single years, and the honey line is the average for full years. Data: BC Conservation Officer Service, predator statistics (black bear). Chart: Emma Branch, CC BY 4.0."
+  },
+  {
+    "objectID": "trends.html#year-by-month",
+    "href": "trends.html#year-by-month",
+    "title": "Trends and seasonality",
+    "section": "Year by month",
+    "text": "Year by month"
+  },
+  {
+    "objectID": "trends.html#trend",
+    "href": "trends.html#trend",
+    "title": "Trends and seasonality",
+    "section": "Trend",
+    "text": "Trend\nAfter allowing for seasonality, monthly calls rose by an average of 1.7% a year from April 2011 to July 2026 (rate ratio per year 1.017, 95% confidence interval 1.007 to 1.026). The counts are strongly overdispersed (Pearson dispersion 141 under a Poisson model), so a negative binomial model is used. Year-to-year swings are large compared with this average trend, and the interval does not allow for correlation between neighbouring months, so it is likely too narrow. Details are on the Methods page."
   },
   {
     "objectID": "index.html",

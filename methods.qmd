@@ -3,22 +3,89 @@ title: "Methods"
 subtitle: "Data, definitions, models, and caveats"
 ---
 
-## Data source
+```{r}
+#| label: setup
+#| include: false
+# Dates and counts quoted on this page come from the cleaned files made by
+# R/01_read_bccos.R, R/02_covariates.R, and R/03_communities.R (not in Git).
+library(dplyr)
+monthly  <- readr::read_csv("data/bccos_black_bear_monthly.csv", show_col_types = FALSE)
+stations <- readr::read_csv("data/eccc_stations.csv", show_col_types = FALSE)
+cov_year <- readr::read_csv("data/covariates_yearly.csv", show_col_types = FALSE)
+community <- readr::read_csv("data/community_kills.csv", show_col_types = FALSE)
+first_lab <- format(min(monthly$date), "%B %Y")
+last_lab  <- format(max(monthly$date), "%B %Y")
+```
 
-BC Conservation Officer Service, predator statistics for black bears (historical statistics, April 2011 to December 2024, and statistics from 2025 to the present), published on gov.bc.ca. Downloaded December 2026.
+## Data sources
+
+| Data | Source | Years used | Licence |
+|---|---|---|---|
+| Black bear conflict calls and outcomes, by month | BC Conservation Officer Service (BCCOS), predator statistics: historical statistics (2011 to 2024) and statistics from 2025 to the present, gov.bc.ca | `r first_lab` to `r last_lab` | gov.bc.ca copyright; analysis only (see below) |
+| Black bears killed by BCCOS, by region and community | BCCOS, black bear statistics by community, 2024 and 2025, gov.bc.ca | 2024 and 2025 | gov.bc.ca copyright; analysis only |
+| Salmon spawners | Pacific Salmon Foundation, cleaned New Salmon Escapement Database System (NuSEDS) data, doi:10.5281/zenodo.19959144 | 2010 to 2024 | CC BY 4.0 |
+| Daily temperature and precipitation | Environment and Climate Change Canada (ECCC), historical climate data, `r nrow(stations)` stations | 2011 to 2026 | ECCC Data Services End-use Licence; also listed under the Open Government Licence – Canada |
+| Area burned by wildfire | BC Wildfire Service, fire perimeters (historical), BC Data Catalogue | 2011 to 2025 | Open Government Licence – British Columbia |
+| Community locations | Canadian Geographical Names Database, Natural Resources Canada | Current | Open Government Licence – Canada |
+
+The BCCOS files were downloaded in December 2026. The 2025-to-present file was last updated August 17, 2026.
 
 ## Licence and approach
 
 The predator statistics are not part of the BC Data Catalogue and are not released under the Open Government Licence. The general gov.bc.ca copyright terms do not allow material to be reproduced or redistributed without permission. This site therefore shows only my own charts and analysis. It does not reproduce the source tables or offer data for download, and the raw files are not in the code repository. Credit: BC Conservation Officer Service.
 
+Weather data are acknowledged as based on Environment and Climate Change Canada data. Salmon, wildfire, and place-name data are credited on the charts that use them.
+
 ## Definitions
 
-To come, including the 2025 change from "destroyed" to "dispatched" (killed for public safety) and "euthanized" (killed for welfare reasons).
+The BCCOS files define each column. In brief:
+
+- **Calls received:** human-wildlife conflict calls about black bears reported to the Report All Poachers and Polluters (RAPP) line.
+- **Calls attended:** calls received that a BCCOS conservation officer attended.
+- **Destroyed** (to December 2024): bears killed by BCCOS conservation officers in response to human-wildlife conflict incidents, or by other entities. The files do not say who the other entities are.
+- **Dispatched** (from January 2025): bears killed for public safety reasons, such as a human-wildlife conflict, by BCCOS or by other entities.
+- **Euthanized** (from January 2025): bears killed for welfare reasons, such as an animal critically injured by a vehicle, by BCCOS or by other entities.
+- **Killed** (this site): destroyed to 2024, or dispatched plus euthanized from 2025. Used only to compare across the change, with a sensitivity analysis.
+- **Translocated:** bears captured, moved outside their home range, and released.
+- **Hazed:** bears on which non-lethal methods were used to deter them from an area or discourage a behaviour.
+- **Cubs to rehab:** cubs taken to a wildlife or rearing facility for later release.
+
+The historical definition of "destroyed" refers to conflict incidents and does not mention welfare kills. Whether welfare kills were counted before 2025 is not stated (verify). The [Outcomes](outcomes.qmd) page therefore compares 2025 with earlier years both with and without euthanized bears.
+
+## Preparing the data
+
+- **Reading the files.** The BCCOS DOCX files were read directly (R package xml2), one table per month. The community PDFs were read with pdftools.
+- **Checks.** Monthly rows were summed and compared with each file's published yearly totals. They match except for two small differences, both logged in the repository's decisions notes. In 2022 the published yearly row is not internally consistent (BCCOS plus other does not equal its own total), while the monthly rows are, so the monthly rows are used throughout. In 2025, cubs to rehab sum to 33 by month and 38 in the yearly table. Community and region totals match the monthly series (303 bears in 2024 and 211 in 2025).
+- **Partial years.** The series starts in April 2011 and ends in `r last_lab`. Yearly figures for 2011 and 2026 are shown but marked as partial, and models of yearly totals use the full years 2012 to 2025.
 
 ## Statistical methods
 
-To come.
+All analyses were done in R. Counts were modelled with negative binomial regression (MASS::glm.nb), because the counts vary far more than a Poisson model allows (Pearson dispersion statistic well above 1). Results are given as rate ratios with 95% confidence intervals (Wald intervals on the log scale).
+
+- **Trend in calls** ([Trends](trends.qmd)): monthly calls received, `r first_lab` to `r last_lab`, on time in years and a term for each calendar month, so the trend is net of seasonality.
+- **Outcome rates** ([Outcomes](outcomes.qmd)): bears killed, translocated, or hazed by BCCOS per 100 attended calls, by year, with exact Poisson 95% confidence intervals. The 2025 rate is compared with the pooled 2012 to 2024 rate as a rate ratio, under two assumptions about the definition change. Bears killed by other entities are excluded from these rates, since they do not follow from BCCOS attendance.
+- **Testing the explanations** ([Explanations](explanations.qmd)): yearly calls in the relevant part of the season (August to October for salmon and summer weather, April to July for spring weather, the whole year for wildfire) on each condition plus a linear trend term. The six comparisons were chosen before the results were seen. Two sensitivity analyses: an equal-weight salmon index, and a monthly model of April to October calls on that month's temperature and rainfall anomalies.
+
+### Covariates
+
+- **Weather.** Daily data from `r nrow(stations)` long-record ECCC stations, about one per BCCOS region (`r paste(stations$station_name, collapse = ", ")`). A station-month is used if at least 80% of days have a mean temperature and 90% have a precipitation total. Each month is compared with that station's 2012 to 2025 average for the same calendar month: temperature as a difference in degrees Celsius, precipitation as a percentage of average. The province-wide value is the mean across stations with data, if at least 5 of the 9 report. This is a study-period baseline, not an official 30-year climate normal.
+- **Salmon.** Spawner estimates for the `r cov_year$salmon_pops[!is.na(cov_year$salmon_pops)][1]` populations (by species) with an estimate in every year from 2010 to 2024. Using only consistently counted populations avoids reading the decline in survey effort as a decline in fish. The main measure is total spawners; the sensitivity analysis uses the geometric mean of each population's spawners relative to its own average, so every population counts equally.
+- **Wildfire.** Total area burned in British Columbia each year: the sum of the recorded fire size of every mapped fire perimeter in that year, as compiled for my [BC wildfire project](https://emmabranch.github.io/bc-wildfire-bigquery/).
+
+### Community locations
+
+Each community name in the BCCOS PDFs was matched to the Canadian Geographical Names Database, preferring cities, towns, villages, municipalities, and unincorporated places. A small table handles spelling differences. Names that could not be placed are left off the map and noted there. Circles mark the named place, not where bears were killed.
 
 ## Caveats and limitations
 
-To come. These include: the analysis is ecological, not causal; call volume reflects reporting as well as bear behaviour; and the definitions changed in 2025.
+- **Calls are reports.** Call volume reflects how often people see and report bears, not only how often bears get into conflict. Changes in population, development, public awareness, or how calls are handled can all change the counts.
+- **Attended calls depend on resources.** The share of calls attended can change with staffing and triage, which affects the outcome rates.
+- **Definitions changed in 2025.** Kills before and after 2025 may not be directly comparable; see the sensitivity analysis on the Outcomes page.
+- **Ecological comparisons.** Associations between province-wide yearly totals do not show cause, and local effects can be hidden in provincial totals.
+- **Few years.** With 14 full years, only large associations could be detected, and confidence intervals are wide.
+- **Correlated months.** Monthly models do not allow for correlation between neighbouring months, so their confidence intervals are likely too narrow.
+- **Proxies.** Weather stands in for berry crops and other natural food; no province-wide berry survey was used.
+
+## Reproducing the analysis
+
+The code is on [GitHub](https://github.com/emmabranch/bc-bear-conflict). The source files are not included; the README lists where to download them and the order to run the scripts.

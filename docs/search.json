@@ -242,6 +242,41 @@
     "href": "resources.html",
     "title": "Resources for journalists",
     "section": "",
-    "text": "To come:\n\nKey numbers, each linked to where it comes from.\nPlain-language terms (conflict call, attended call, dispatched, euthanized, translocated, hazed, rate ratio, confidence interval).\nReuse: my charts and text are under CC BY 4.0 (credit Emma Branch). The underlying figures belong to the BC Conservation Officer Service: cite them as the source, and get the original tables from gov.bc.ca."
+    "text": "Every figure here comes from the analysis on this site. The source is the BC Conservation Officer Service (BCCOS) predator statistics for black bears, April 2011 to July 2026. Please name the source and the period with any figure, and link to the page it comes from."
+  },
+  {
+    "objectID": "resources.html#key-numbers",
+    "href": "resources.html#key-numbers",
+    "title": "Resources for journalists",
+    "section": "Key numbers",
+    "text": "Key numbers\n\nBC receives roughly 14,000 to 27,000 black bear conflict calls a year. From 2012 to 2025, yearly calls to the Report All Poachers and Polluters (RAPP) line ranged from 13,672 (2025) to 27,356 (2023). See Trends.\nCalls rose by an average of 1.7% a year after allowing for seasonality (rate ratio per year 1.017, 95% confidence interval 1.007 to 1.026), with large swings between years.\n87% of calls come from May to October. September is the busiest month on average. \n2022 and 2023 were busier than expected, and 2018 and 2025 quieter, compared with the trend and usual variation. See Trends.\nConservation officers attend a small share of calls: 8.2 of every 100 calls in 2025. See Outcomes.\nBCCOS officers killed 303 black bears in 2024 and 211 in 2025. Including bears killed by others, the totals were 364 and 240. In 2025, 178 of the BCCOS kills were for public safety (dispatched) and 33 for welfare reasons (euthanized).\nPer 100 attended calls, BCCOS officers killed 18.9 bears in 2025, compared with 18.2 to 26.8 a year from 2012 to 2024. The definitions changed in 2025, so this comparison needs care. See Outcomes.\nKills are spread across the province. In 2025 the most were in the West Coast region (49); in 2024, the Okanagan (68). See the Map.\nProvince-wide salmon returns, summer and spring weather, and area burned did not clearly track yearly calls. With 14 years, only large associations could be detected. See Explanations."
+  },
+  {
+    "objectID": "resources.html#terms-in-plain-words",
+    "href": "resources.html#terms-in-plain-words",
+    "title": "Resources for journalists",
+    "section": "Terms in plain words",
+    "text": "Terms in plain words\n\nConflict call\n\nA human-wildlife conflict call about a black bear reported to the Report All Poachers and Polluters (RAPP) line. One call can involve more than one bear.\n\nAttended call\n\nA call that a BCCOS conservation officer went out to.\n\nDestroyed (to 2024)\n\nThe term used until December 2024 for a bear killed by a conservation officer in response to a conflict, or killed by another party.\n\nDispatched (from 2025)\n\nA bear killed for public safety reasons, such as a human-wildlife conflict.\n\nEuthanized (from 2025)\n\nA bear killed for welfare reasons, such as an animal critically injured by a vehicle.\n\nTranslocated\n\nA bear captured, moved outside its home range, and released.\n\nHazed\n\nA bear scared off with non-lethal methods to deter it from an area or a behaviour.\n\nRate ratio\n\nHow many times higher one rate is than another. A rate ratio of 0.84 means a rate 16% lower.\n\nConfidence interval\n\nThe range of values consistent with the data. When a 95% confidence interval for a ratio does not include 1, the difference is statistically significant at the 5% level.\n\nPrediction interval\n\nThe range in which a year’s calls would be expected to fall, given the trend and the usual variation between years."
+  },
+  {
+    "objectID": "resources.html#things-to-keep-in-mind",
+    "href": "resources.html#things-to-keep-in-mind",
+    "title": "Resources for journalists",
+    "section": "Things to keep in mind",
+    "text": "Things to keep in mind\n\nCalls are reports. They depend on how often people see and report bears, not only on bear behaviour.\n“Destroyed” and “dispatched” are not the same measure. Comparisons across 2024 and 2025 should say so.\nOfficers attend a minority of calls, and the share attended has changed over time, which affects rates per attended call.\nSome published totals differ slightly from the monthly figures. For example, the 2022 yearly table gives 479 bears destroyed by BCCOS, while the monthly tables sum to 493. This site uses the monthly figures throughout. See Methods.\nAssociations are not causes. The Explanations page compares province-wide totals; it cannot show why calls rise or fall."
+  },
+  {
+    "objectID": "resources.html#reusing-this-material",
+    "href": "resources.html#reusing-this-material",
+    "title": "Resources for journalists",
+    "section": "Reusing this material",
+    "text": "Reusing this material\n\nCharts and text from this site: free to reuse under CC BY 4.0. Please credit “Emma Branch, Source to Sea Data” and link to the page.\nUnderlying figures: these belong to the BC Conservation Officer Service and are not covered by this site’s licence. Please cite the BCCOS predator statistics as the source, and get the original tables from gov.bc.ca. This site does not offer the data for download.\nOther data: salmon spawner data from the Pacific Salmon Foundation (CC BY 4.0), weather based on Environment and Climate Change Canada data, wildfire data from the BC Wildfire Service (Open Government Licence – British Columbia), and place names from Natural Resources Canada (Open Government Licence – Canada).\nCode: MIT licence, on GitHub.\n\nSuggested citation: Branch, E. (2026). Bears, berries, and bins: black bear conflict calls and outcomes in British Columbia. Source to Sea Data. https://emmabranch.github.io/bc-bear-conflict/"
+  },
+  {
+    "objectID": "resources.html#questions-or-specific-numbers",
+    "href": "resources.html#questions-or-specific-numbers",
+    "title": "Resources for journalists",
+    "section": "Questions or specific numbers",
+    "text": "Questions or specific numbers\nIf you need a figure for a particular month or year, or want to check how something was calculated, email hello@sourcetoseadata.ca."
   }
 ]

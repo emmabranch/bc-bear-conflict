@@ -3,8 +3,117 @@ title: "Resources for journalists"
 subtitle: "Key numbers, plain-language terms, and how to credit"
 ---
 
-To come:
+```{r}
+#| label: setup
+#| include: false
+# Key numbers for reporters, calculated from the same cleaned files as the rest
+# of the site (made by the scripts in R/, not in Git), so they update whenever
+# the pipeline is re-run. The models repeat those on the Trends page.
+library(dplyr)
+library(MASS, include.only = "glm.nb")
 
-- Key numbers, each linked to where it comes from.
-- Plain-language terms (conflict call, attended call, dispatched, euthanized, translocated, hazed, rate ratio, confidence interval).
-- Reuse: my charts and text are under CC BY 4.0 (credit Emma Branch). The underlying figures belong to the BC Conservation Officer Service: cite them as the source, and get the original tables from gov.bc.ca.
+monthly   <- readr::read_csv("data/bccos_black_bear_monthly.csv", show_col_types = FALSE)
+community <- readr::read_csv("data/community_kills.csv", show_col_types = FALSE)
+regions   <- readr::read_csv("data/region_kills.csv", show_col_types = FALSE)
+checks    <- readr::read_csv("data/bccos_checks.csv", show_col_types = FALSE)
+
+full_years <- 2012:2025
+fmt <- function(x) format(round(x), big.mark = ",", trim = TRUE)
+f1  <- function(x) sprintf("%.1f", x)
+last_lab <- format(max(monthly$date), "%B %Y")
+
+yearly <- monthly |>
+  group_by(year) |>
+  summarise(calls = sum(calls_received), attended = sum(calls_attended),
+            killed_bccos = sum(killed_bccos), killed_total = sum(killed_total),
+            dispatched_bccos = sum(dispatched_bccos), euthanized_bccos = sum(euthanized_bccos),
+            .groups = "drop")
+full <- filter(yearly, year %in% full_years)
+peak <- slice_max(full, calls, n = 1)
+low  <- slice_min(full, calls, n = 1)
+y <- function(yr, col) yearly[[col]][yearly$year == yr]
+
+# Seasonality
+season_share <- monthly |> filter(year %in% full_years) |>
+  summarise(s = sum(calls_received[month %in% 5:10]) / sum(calls_received)) |> pull(s)
+peak_month <- monthly |> filter(year %in% full_years) |> group_by(month) |>
+  summarise(m = mean(calls_received)) |> slice_max(m, n = 1)
+
+# Trend (same model as the Trends page)
+md  <- monthly |> mutate(t = as.numeric(date - min(date)) / 365.25, month_f = factor(month))
+fit <- glm.nb(calls_received ~ t + month_f, data = md)
+est <- coef(summary(fit))["t", ]
+rr  <- exp(est[["Estimate"]] + c(0, -1.96, 1.96) * est[["Std. Error"]])
+
+# Kill rates per 100 attended calls (BCCOS only)
+rate <- function(yr) 100 * y(yr, "killed_bccos") / y(yr, "attended")
+hist_rates <- sapply(2012:2024, rate)
+```
+
+Every figure here comes from the analysis on this site. The source is the BC Conservation Officer Service (BCCOS) predator statistics for black bears, `r format(min(monthly$date), "%B %Y")` to `r last_lab`. Please name the source and the period with any figure, and link to the page it comes from.
+
+## Key numbers
+
+- **BC receives roughly 14,000 to 27,000 black bear conflict calls a year.** From `r min(full_years)` to `r max(full_years)`, yearly calls to the Report All Poachers and Polluters (RAPP) line ranged from `r fmt(low$calls)` (`r low$year`) to `r fmt(peak$calls)` (`r peak$year`). See [Trends](trends.qmd).
+- **Calls rose by an average of `r sprintf("%.1f%%", 100 * (rr[1] - 1))` a year** after allowing for seasonality (rate ratio per year `r sprintf("%.3f", rr[1])`, 95% confidence interval `r sprintf("%.3f", rr[2])` to `r sprintf("%.3f", rr[3])`), with large swings between years.
+- **`r round(100 * season_share)`% of calls come from May to October.** `r month.name[peak_month$month]` is the busiest month on average.
+<!-- From the observed-versus-expected analysis on the Trends page; update if it changes. -->
+- **2022 and 2023 were busier than expected, and 2018 and 2025 quieter,** compared with the trend and usual variation. See [Trends](trends.qmd).
+- **Conservation officers attend a small share of calls:** `r f1(100 * y(2025, "attended") / y(2025, "calls"))` of every 100 calls in 2025. See [Outcomes](outcomes.qmd).
+- **BCCOS officers killed `r y(2024, "killed_bccos")` black bears in 2024 and `r y(2025, "killed_bccos")` in 2025.** Including bears killed by others, the totals were `r y(2024, "killed_total")` and `r y(2025, "killed_total")`. In 2025, `r y(2025, "dispatched_bccos")` of the BCCOS kills were for public safety (dispatched) and `r y(2025, "euthanized_bccos")` for welfare reasons (euthanized).
+- **Per 100 attended calls, BCCOS officers killed `r f1(rate(2025))` bears in 2025**, compared with `r f1(min(hist_rates))` to `r f1(max(hist_rates))` a year from 2012 to 2024. The definitions changed in 2025, so this comparison needs care. See [Outcomes](outcomes.qmd).
+- **Kills are spread across the province.** In 2025 the most were in the West Coast region (`r regions$total[regions$year == 2025 & regions$region == "West Coast"]`); in 2024, the Okanagan (`r regions$total[regions$year == 2024 & regions$region == "Okanagan"]`). See the [Map](map.qmd).
+- **Province-wide salmon returns, summer and spring weather, and area burned did not clearly track yearly calls.** With 14 years, only large associations could be detected. See [Explanations](explanations.qmd). <!-- Update if the Explanations results change. -->
+
+## Terms in plain words
+
+Conflict call
+: A human-wildlife conflict call about a black bear reported to the Report All Poachers and Polluters (RAPP) line. One call can involve more than one bear.
+
+Attended call
+: A call that a BCCOS conservation officer went out to.
+
+Destroyed (to 2024)
+: The term used until December 2024 for a bear killed by a conservation officer in response to a conflict, or killed by another party.
+
+Dispatched (from 2025)
+: A bear killed for public safety reasons, such as a human-wildlife conflict.
+
+Euthanized (from 2025)
+: A bear killed for welfare reasons, such as an animal critically injured by a vehicle.
+
+Translocated
+: A bear captured, moved outside its home range, and released.
+
+Hazed
+: A bear scared off with non-lethal methods to deter it from an area or a behaviour.
+
+Rate ratio
+: How many times higher one rate is than another. A rate ratio of 0.84 means a rate 16% lower.
+
+Confidence interval
+: The range of values consistent with the data. When a 95% confidence interval for a ratio does not include 1, the difference is statistically significant at the 5% level.
+
+Prediction interval
+: The range in which a year's calls would be expected to fall, given the trend and the usual variation between years.
+
+## Things to keep in mind
+
+- **Calls are reports.** They depend on how often people see and report bears, not only on bear behaviour.
+- **"Destroyed" and "dispatched" are not the same measure.** Comparisons across 2024 and 2025 should say so.
+- **Officers attend a minority of calls,** and the share attended has changed over time, which affects rates per attended call.
+- **Some published totals differ slightly from the monthly figures.** For example, the 2022 yearly table gives `r checks$published[checks$year == 2022 & checks$measure == "killed_bccos"]` bears destroyed by BCCOS, while the monthly tables sum to `r y(2022, "killed_bccos")`. This site uses the monthly figures throughout. See [Methods](methods.qmd).
+- **Associations are not causes.** The Explanations page compares province-wide totals; it cannot show why calls rise or fall.
+
+## Reusing this material
+
+- **Charts and text from this site:** free to reuse under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Please credit "Emma Branch, [Source to Sea Data](https://sourcetoseadata.ca)" and link to the page.
+- **Underlying figures:** these belong to the BC Conservation Officer Service and are not covered by this site's licence. Please cite the BCCOS predator statistics as the source, and get the original tables from [gov.bc.ca](https://www2.gov.bc.ca/gov/content/environment/plants-animals-ecosystems/wildlife/human-wildlife-conflict/predator-statistics-black-bear). This site does not offer the data for download.
+- **Other data:** salmon spawner data from the Pacific Salmon Foundation (CC BY 4.0), weather based on Environment and Climate Change Canada data, wildfire data from the BC Wildfire Service (Open Government Licence – British Columbia), and place names from Natural Resources Canada (Open Government Licence – Canada).
+- **Code:** MIT licence, on [GitHub](https://github.com/emmabranch/bc-bear-conflict).
+
+**Suggested citation:** Branch, E. (2026). *Bears, berries, and bins: black bear conflict calls and outcomes in British Columbia.* [Source to Sea Data](https://sourcetoseadata.ca). https://emmabranch.github.io/bc-bear-conflict/
+
+## Questions or specific numbers
+
+If you need a figure for a particular month or year, or want to check how something was calculated, email [hello@sourcetoseadata.ca](mailto:hello@sourcetoseadata.ca).

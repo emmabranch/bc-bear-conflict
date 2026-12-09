@@ -37,9 +37,9 @@ share_may_oct <- monthly |> filter(year %in% full_years) |>
 
 [Personal project by Emma Branch · R · Quarto · count models]{.eyebrow}
 
-# Bears, berries, and bins. [Black bear conflict calls and outcomes in British Columbia, 2011 to 2026, and what tracks them.]{.accent}
+# Bears, berries, and bins. [Black bear conflict in BC, 2011 to 2026.]{.accent}
 
-Monthly conflict calls and outcomes from the BC Conservation Officer Service, tested against salmon returns, weather, and area burned.
+Monthly black bear conflict calls and outcomes from the BC Conservation Officer Service, tested against salmon returns, weather, and area burned to see what tracks them.
 
 [See the trends](trends.qmd){.btn .btn-accent} [How it was built](methods.qmd){.btn .btn-ghost} [Code on GitHub](https://github.com/emmabranch/bc-bear-conflict){.btn .btn-ghost}
 
@@ -79,7 +79,7 @@ Monthly conflict calls and outcomes from the BC Conservation Officer Service, te
 - **Officers attend a small share of calls,** and when they do, bears are killed far more often than they are moved or hazed. [Outcomes](outcomes.qmd)
 - **The definitions changed in 2025.** "Destroyed" became "dispatched" (public safety) and "euthanized" (welfare), so comparisons across the change need care. [Outcomes](outcomes.qmd)
 - **Salmon, weather, and wildfire did not clearly track yearly calls** at the province-wide scale, with only 14 years to compare. [Explanations](explanations.qmd) <!-- Update if the Explanations results change. -->
-- **Kills are spread across the province,** from the West Coast to the Peace. Explore the [Map](map.qmd).
+- **Kills are spread across the province,** from the West Coast to the Peace. Explore the [map](map.qmd).
 
 ## About the data
 

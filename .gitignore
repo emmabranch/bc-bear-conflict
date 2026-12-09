@@ -29,3 +29,6 @@ data/
 .DS_Store
 ~$*
 _to_delete/
+
+# Keep rendered figures in the published site (docs/ is served by GitHub Pages)
+!docs/*_files/

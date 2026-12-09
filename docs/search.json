@@ -156,21 +156,21 @@
   {
     "objectID": "index.html",
     "href": "index.html",
-    "title": "Bears, berries, and bins. Black bear conflict calls and outcomes in British Columbia, 2011 to 2026, and what tracks them.",
+    "title": "Bears, berries, and bins. Black bear conflict in BC, 2011 to 2026.",
     "section": "",
-    "text": "Personal project by Emma Branch · R · Quarto · count models\n\n\nMonthly conflict calls and outcomes from the BC Conservation Officer Service, tested against salmon returns, weather, and area burned.\nSee the trends How it was built Code on GitHub"
+    "text": "Personal project by Emma Branch · R · Quarto · count models\n\n\nMonthly black bear conflict calls and outcomes from the BC Conservation Officer Service, tested against salmon returns, weather, and area burned to see what tracks them.\nSee the trends How it was built Code on GitHub"
   },
   {
     "objectID": "index.html#key-findings",
     "href": "index.html#key-findings",
-    "title": "Bears, berries, and bins. Black bear conflict calls and outcomes in British Columbia, 2011 to 2026, and what tracks them.",
+    "title": "Bears, berries, and bins. Black bear conflict in BC, 2011 to 2026.",
     "section": "Key findings",
-    "text": "Key findings\n\nCalls are seasonal and rising slowly. 87% of calls come from May to October, and calls rose by about 2% a year after allowing for the season, with large swings between years. Trends\nSome years stand out. 2022 and 2023 were busier than the trend and usual variation would predict, and 2018 and 2025 were quieter. Trends \nOfficers attend a small share of calls, and when they do, bears are killed far more often than they are moved or hazed. Outcomes\nThe definitions changed in 2025. “Destroyed” became “dispatched” (public safety) and “euthanized” (welfare), so comparisons across the change need care. Outcomes\nSalmon, weather, and wildfire did not clearly track yearly calls at the province-wide scale, with only 14 years to compare. Explanations \nKills are spread across the province, from the West Coast to the Peace. Explore the Map."
+    "text": "Key findings\n\nCalls are seasonal and rising slowly. 87% of calls come from May to October, and calls rose by about 2% a year after allowing for the season, with large swings between years. Trends\nSome years stand out. 2022 and 2023 were busier than the trend and usual variation would predict, and 2018 and 2025 were quieter. Trends \nOfficers attend a small share of calls, and when they do, bears are killed far more often than they are moved or hazed. Outcomes\nThe definitions changed in 2025. “Destroyed” became “dispatched” (public safety) and “euthanized” (welfare), so comparisons across the change need care. Outcomes\nSalmon, weather, and wildfire did not clearly track yearly calls at the province-wide scale, with only 14 years to compare. Explanations \nKills are spread across the province, from the West Coast to the Peace. Explore the map."
   },
   {
     "objectID": "index.html#about-the-data",
     "href": "index.html#about-the-data",
-    "title": "Bears, berries, and bins. Black bear conflict calls and outcomes in British Columbia, 2011 to 2026, and what tracks them.",
+    "title": "Bears, berries, and bins. Black bear conflict in BC, 2011 to 2026.",
     "section": "About the data",
     "text": "About the data\nThis site analyzes the BC Conservation Officer Service (BCCOS) predator statistics for black bears, published on gov.bc.ca. Those statistics are not released under an open licence, so this is an analysis-only site: the charts and text are my own, the source tables are not reproduced, and no data are offered for download. See Methods for details."
   },

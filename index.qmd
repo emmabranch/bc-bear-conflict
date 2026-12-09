@@ -35,7 +35,7 @@ share_may_oct <- monthly |> filter(year %in% full_years) |>
 
 :::: {.hero-inner}
 
-[Personal project by Emma Branch · R · Quarto · count models]{.eyebrow}
+[Portfolio project · R · Quarto · count models]{.eyebrow}
 
 # Bears, berries, and bins. [Black bear conflict in BC, 2011 to 2026.]{.accent}
 

@@ -1,5 +1,7 @@
 # Bears, berries, and bins: black bear conflict in British Columbia
 
+[![Monthly build check](https://github.com/emmabranch/bc-bear-conflict/actions/workflows/monthly-check.yml/badge.svg)](https://github.com/emmabranch/bc-bear-conflict/actions/workflows/monthly-check.yml)
+
 Black bear conflict calls and outcomes in British Columbia, 2011 to 2026, and what tracks them. An analysis of BC Conservation Officer Service predator statistics: trends, seasonality, the share of attended calls ending in a bear being killed, and count models testing whether conflict tracks salmon returns, weather, and area burned.
 
 **Live site:** https://emmabranch.github.io/bc-bear-conflict/ · **More projects:** [github.com/emmabranch](https://github.com/emmabranch)

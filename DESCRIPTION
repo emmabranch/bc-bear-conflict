@@ -1,0 +1,24 @@
+Type: Project
+Package: bcbearconflict
+Title: Bears, berries, and bins
+Version: 1.0.0
+Description: Packages needed to render the site. Used by the monthly build
+    check in .github/workflows/monthly-check.yml. The data pipeline scripts
+    in R/ may need more, and are run by hand.
+License: file LICENSE
+Imports:
+    MASS,
+    dplyr,
+    ggplot2,
+    here,
+    knitr,
+    leaflet,
+    plotly,
+    purrr,
+    ragg,
+    readr,
+    rmarkdown,
+    scales,
+    stringr,
+    systemfonts,
+    tidyr
